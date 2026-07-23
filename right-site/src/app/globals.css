@@ -1,0 +1,51 @@
+/* src/app/globals.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: var(--font-sans-jp), "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+
+/* 見出し用の書体。Tailwindの標準font-serifとの衝突を避けるため独自クラス名にしている */
+.font-display {
+  font-family: var(--font-serif-jp), "Hiragino Mincho ProN", serif;
+}
+
+/* キーボード操作時のフォーカスリングを明確にする(マウス操作時は表示しない) */
+:focus-visible {
+  outline: 2px solid #a68a64;
+  outline-offset: 2px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Heroの控えめなフェードイン(派手な演出を避け、上品な動きに留める) */
+@keyframes heroFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-fade-in {
+  animation: heroFadeIn 0.9s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+  .hero-fade-in {
+    animation: none;
+  }
+}
