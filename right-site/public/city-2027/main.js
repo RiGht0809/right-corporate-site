@@ -1,0 +1,42 @@
+const topics = [
+  {
+    title: "売る時期から、考える。",
+    description: "いくらで、いつまでに売りたいか。住み替えや引き渡しの予定も含めて整理できます。",
+  },
+  {
+    title: "住みたい街から、考える。",
+    description: "通勤、買い物、休日の過ごし方。間取りや予算と一緒に、暮らしに合う条件を探します。",
+  },
+  {
+    title: "手元にある資料から、考える。",
+    description: "相続した家や土地をどうするか。場所や今の使い方など、分かっていることからお聞きします。",
+  },
+];
+
+const buttons = Array.from(document.querySelectorAll("[data-index]"));
+const topic = document.querySelector(".topic");
+const topicTitle = document.querySelector("#topic-title");
+const description = document.querySelector("#topic-description");
+const digit = document.querySelector("#digit");
+const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function selectTopic(button) {
+  const { index } = button.dataset;
+  if (topic.dataset.active === index) return;
+
+  buttons.forEach((option) => option.setAttribute("aria-pressed", String(option === button)));
+  topic.dataset.active = index;
+  topicTitle.textContent = topics[index].title;
+  description.textContent = topics[index].description;
+  digit.textContent = String(Number(index) + 1);
+
+  if (!motion.matches && typeof digit.animate === "function") {
+    digit.getAnimations().forEach((animation) => animation.cancel());
+    digit.animate(
+      [{ opacity: 0, transform: "translateY(.32em)" }, { opacity: 1, transform: "translateY(0)" }],
+      { duration: 245, easing: "cubic-bezier(.19,1,.22,1)" },
+    );
+  }
+}
+
+buttons.forEach((button) => button.addEventListener("click", () => selectTopic(button)));

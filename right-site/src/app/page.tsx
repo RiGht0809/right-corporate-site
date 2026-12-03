@@ -1,3 +1,4 @@
+import { NewYearHomeRefresh } from "@/components/top/NewYearHomeRefresh";
 import Link from "next/link";
 import Image from "next/image";
 import { PageShell } from "@/components/shared/PageShell";
@@ -40,6 +41,7 @@ const services = [
 
 export default function HomePage() {
   return <PageShell>
+    <NewYearHomeRefresh />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(realEstateAgentJsonLd) }} />
     <section className="home-hero" aria-labelledby="home-title"><div className="container hero-grid">
       <div className="hero-copy">
