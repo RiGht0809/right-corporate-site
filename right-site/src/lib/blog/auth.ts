@@ -1,6 +1,11 @@
 import { getBlogPublicConfig } from "@/lib/blog";
+import type { BlogReviewTarget } from "./types";
 
 const SESSION_KEY = "right.blog.session.v1";
+const GOOGLE_FLOW_KEY = "right.blog.google.v1";
+const BLOG_ADMIN_PATH = "/admin/blog";
+const GOOGLE_CALLBACK_PATH = "/admin/blog/auth/callback";
+const GOOGLE_FLOW_TTL = 15 * 60_000;
 
 export type BlogAuthSession = {
   accessToken: string;
@@ -69,6 +74,52 @@ async function authRequest(path: string, body?: Record<string, unknown>, token?:
 /** Use the existing account. Passwords are never persisted or logged. */
 export async function signInBlog(email: string, password: string): Promise<BlogAuthSession> {
   return parseSession(await authRequest("token?grant_type=password", { email: email.trim(), password }));
+}
+
+function blogDestination(target: BlogReviewTarget | null): string {
+  if (!target) return BLOG_ADMIN_PATH;
+  const params = new URLSearchParams({
+    draftId: target.draftId, revision: String(target.revision), hash: target.hash,
+  });
+  return `${BLOG_ADMIN_PATH}?${params}`;
+}
+
+/** Keep the review link and PKCE verifier in the initiating tab. */
+export async function startGoogleBlogLogin(target: BlogReviewTarget | null): Promise<void> {
+  const config = getBlogPublicConfig();
+  if (!config) throw new BlogAuthError("ブログの接続設定がまだ完了していません。", 503);
+  const verifier = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+  const challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const authorize = new URL("/auth/v1/authorize", config.url);
+  authorize.search = new URLSearchParams({
+    provider: "google",
+    redirect_to: new URL(GOOGLE_CALLBACK_PATH, window.location.origin).href,
+    code_challenge: challenge,
+    code_challenge_method: "s256",
+    prompt: "select_account",
+  }).toString();
+  window.sessionStorage.setItem(GOOGLE_FLOW_KEY, JSON.stringify({ verifier, target, startedAt: Date.now() }));
+  window.location.assign(authorize.href);
+}
+
+export async function completeGoogleBlogLogin(): Promise<{ session: BlogAuthSession; destination: string }> {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get("code");
+  // Remove the short-lived code and any provider error details from the address bar.
+  window.history.replaceState(null, "", GOOGLE_CALLBACK_PATH);
+  const raw = window.sessionStorage.getItem(GOOGLE_FLOW_KEY);
+  window.sessionStorage.removeItem(GOOGLE_FLOW_KEY);
+  if (!code || params.getAll("code").length !== 1 || !raw || params.has("error")) {
+    throw new BlogAuthError("Googleログインを完了できませんでした。同じブラウザーでLINEの確認リンクを開き直してください。");
+  }
+  const flow = JSON.parse(raw) as { verifier?: string; target?: BlogReviewTarget | null; startedAt?: number };
+  if (!flow.verifier || !/^[0-9a-f]{64}$/.test(flow.verifier) || typeof flow.startedAt !== "number"
+    || !Number.isFinite(flow.startedAt) || flow.startedAt > Date.now() || Date.now() - flow.startedAt > GOOGLE_FLOW_TTL) {
+    throw new BlogAuthError("Googleログインの有効期限が切れました。LINEの確認リンクからやり直してください。");
+  }
+  const session = parseSession(await authRequest("token?grant_type=pkce", { auth_code: code, code_verifier: flow.verifier }));
+  return { session, destination: blogDestination(flow.target ?? null) };
 }
 
 export async function refreshBlogSession(session: BlogAuthSession): Promise<BlogAuthSession> {
