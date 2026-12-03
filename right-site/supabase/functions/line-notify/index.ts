@@ -8,7 +8,7 @@ import {
 } from "../_shared/line-notification.ts";
 
 type Environment = (name: string) => string | undefined;
-type Dependencies = { env: Environment; fetcher?: typeof fetch; signer?: ApprovalSigner };
+type Dependencies = { env: Environment; fetcher?: typeof fetch; signer?: ApprovalSigner; now?: () => number };
 
 function json(status: number, body: Record<string, unknown>, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -29,6 +29,23 @@ async function equalSecrets(candidate: string, expected: string): Promise<boolea
   return difference === 0;
 }
 
+/** A short-lived, draft-scoped capability; it never contains the reusable authentication secret. */
+async function validDispatchProof(proof: string, secret: string, draftId: string | null, nowMs: number): Promise<boolean> {
+  const match = /^v1:([1-9][0-9]{0,15}):([0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}):([0-9a-f]{32}):([0-9a-f]{64})$/.exec(proof);
+  if (!match || draftId === null || draftId !== match[2]) return false;
+  const expiration = Number(match[1]);
+  const now = Math.floor(nowMs / 1_000);
+  if (!Number.isSafeInteger(expiration) || !Number.isSafeInteger(now)
+    || expiration <= now || expiration > now + 120) return false;
+  try {
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+    const signature = new Uint8Array(32);
+    for (let i = 0; i < signature.length; i++) signature[i] = parseInt(match[4].slice(i * 2, i * 2 + 2), 16);
+    return await crypto.subtle.verify("HMAC", key, signature, encoder.encode(`v1:${match[1]}:${match[2]}:${match[3]}`));
+  } catch { return false; }
+}
+
 function serverKey(env: Environment): string | null {
   const legacy = env("SUPABASE_SERVICE_ROLE_KEY");
   if (legacy) return legacy;
@@ -39,7 +56,7 @@ function serverKey(env: Environment): string | null {
   return null;
 }
 
-async function requestDraftId(req: Request): Promise<string | null> {
+async function requestDraftId(req: Request, canonicalOnly = false): Promise<string | null> {
   const maximum = 2_048;
   if (Number(req.headers.get("content-length") ?? 0) > maximum) throw new NotificationError("request_too_large");
   const reader = req.body?.getReader();
@@ -62,7 +79,7 @@ async function requestDraftId(req: Request): Promise<string | null> {
   catch { throw new NotificationError("invalid_request"); }
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new NotificationError("invalid_request");
   const input = value as Record<string, unknown>;
-  if (Object.keys(input).some((key) => key !== "draftId" && key !== "draft_id")
+  if (Object.keys(input).some((key) => key !== "draftId" && (canonicalOnly || key !== "draft_id"))
     || ("draftId" in input && "draft_id" in input)) throw new NotificationError("invalid_request");
   const id = input.draftId ?? input.draft_id ?? null;
   if (id === null) return null;
@@ -79,8 +96,21 @@ export function createNotifyHandler(dependencies: Dependencies): (req: Request) 
     if (req.method !== "POST") return json(405, { error: "method_not_allowed" }, { allow: "POST" });
     const notifySecret = dependencies.env("BLOG_NOTIFY_SECRET");
     if (!notifySecret || notifySecret.length < 32) return json(503, { error: "notifier_not_configured" });
-    const bearer = /^Bearer ([^\s]+)$/i.exec(req.headers.get("authorization") ?? "")?.[1];
-    if (!bearer || !await equalSecrets(bearer, notifySecret)) return json(401, { error: "unauthorized" });
+    const proofMode = dependencies.env("BLOG_NOTIFY_AUTH_MODE") === "proof";
+    let draftId: string | null | undefined;
+    if (proofMode) {
+      const proof = req.headers.get("x-right-blog-proof");
+      // A proof-only deployment never falls back to the reusable bearer credential.
+      if (req.headers.has("authorization") || !proof) return json(401, { error: "unauthorized" });
+      try { draftId = await requestDraftId(req, true); }
+      catch (error) { return json(error instanceof NotificationError && error.code === "request_too_large" ? 413 : 400, { error: "invalid_request" }); }
+      if (!await validDispatchProof(proof, notifySecret, draftId, (dependencies.now ?? Date.now)())) {
+        return json(401, { error: "unauthorized" });
+      }
+    } else {
+      const bearer = /^Bearer ([^\s]+)$/i.exec(req.headers.get("authorization") ?? "")?.[1];
+      if (!bearer || !await equalSecrets(bearer, notifySecret)) return json(401, { error: "unauthorized" });
+    }
 
     const supabaseUrl = dependencies.env("SUPABASE_URL");
     const key = serverKey(dependencies.env);
@@ -89,6 +119,7 @@ export function createNotifyHandler(dependencies: Dependencies): (req: Request) 
     let reviewUrl: string | undefined;
     try { reviewUrl = validateReviewBaseUrl(dependencies.env("BLOG_REVIEW_URL")); }
     catch { return json(503, { error: "invalid_blog_review_url" }); }
+    if (proofMode && !reviewUrl) return json(503, { error: "invalid_blog_review_url" });
     if (!supabaseUrl || !key || !lineToken || (reviewUrl === undefined && (!approvalSecret || approvalSecret.length < 32))) {
       return json(503, { error: "notifier_not_configured" });
     }
@@ -99,9 +130,10 @@ export function createNotifyHandler(dependencies: Dependencies): (req: Request) 
       origin = url.origin;
     } catch { return json(503, { error: "notifier_not_configured" }); }
 
-    let draftId: string | null;
-    try { draftId = await requestDraftId(req); }
-    catch (error) { return json(error instanceof NotificationError && error.code === "request_too_large" ? 413 : 400, { error: "invalid_request" }); }
+    if (draftId === undefined) {
+      try { draftId = await requestDraftId(req); }
+      catch (error) { return json(error instanceof NotificationError && error.code === "request_too_large" ? 413 : 400, { error: "invalid_request" }); }
+    }
 
     const rpc = async (name: "claim_blog_notification" | "finish_blog_notification", args: Record<string, unknown>): Promise<unknown> => {
       const headers: Record<string, string> = { "content-type": "application/json", apikey: key };

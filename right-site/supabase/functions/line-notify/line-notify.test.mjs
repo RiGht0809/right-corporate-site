@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 import { createNotifyHandler } from "./index.ts";
 import {
   articleReviewText, buildReviewMessages, notificationRetryKey,
@@ -41,9 +42,82 @@ function fixture(overrides = {}) {
     if (String(url).endsWith("/push")) return overrides.line ? overrides.line(call, calls) : response({});
     throw new Error("Unexpected network destination");
   };
-  const handler = createNotifyHandler({ env: (key) => env[key], fetcher });
+  const handler = createNotifyHandler({ env: (key) => env[key], fetcher, now: overrides.now });
   return { handler, calls };
 }
+
+const proofNow = Date.UTC(2026, 11, 3, 0, 0, 0);
+const proofNowSeconds = proofNow / 1000;
+function dispatchProof({ expiration = proofNowSeconds + 60, id = draftId, nonce = "b".repeat(32), key = secret, version = "v1" } = {}) {
+  const payload = `${version}:${expiration}:${id}:${nonce}`;
+  return `${payload}:${createHmac("sha256", key).update(payload, "utf8").digest("hex")}`;
+}
+function proofRequest(proof, body = { draftId }, extraHeaders = {}) {
+  return new Request("https://edge.example.invalid/line-notify", {
+    method: "POST", headers: { "content-type": "application/json", "x-right-blog-proof": proof, ...extraHeaders },
+    body: JSON.stringify(body),
+  });
+}
+
+test("proof-only authentication accepts the exact signed draft at both valid expiry boundaries", async () => {
+  for (const expiration of [proofNowSeconds + 1, proofNowSeconds + 120]) {
+    const { handler, calls } = fixture({
+      env: { BLOG_NOTIFY_AUTH_MODE: "proof", BLOG_REVIEW_URL: "https://right.example.invalid/admin/blog" }, now: () => proofNow,
+    });
+    const result = await handler(proofRequest(dispatchProof({ expiration })));
+    assert.equal(result.status, 200);
+    assert.equal((await result.json()).status, "accepted");
+    assert.deepEqual(calls[0].body, { p_draft_id: draftId });
+  }
+});
+
+test("proof-only delivery requires a browser review URL and cannot use chat postbacks", async () => {
+  const { handler, calls } = fixture({ env: { BLOG_NOTIFY_AUTH_MODE: "proof" }, now: () => proofNow });
+  const result = await handler(proofRequest(dispatchProof()));
+  assert.equal(result.status, 503);
+  assert.deepEqual(await result.json(), { error: "invalid_blog_review_url" });
+  assert.equal(calls.length, 0);
+});
+
+test("expired, far-future, tampered, noncanonical and wrongly signed proofs never reach the database", async () => {
+  const valid = dispatchProof();
+  for (const proof of [
+    dispatchProof({ expiration: proofNowSeconds }), dispatchProof({ expiration: proofNowSeconds - 1 }),
+    dispatchProof({ expiration: proofNowSeconds + 121 }), dispatchProof({ expiration: `0${proofNowSeconds + 60}` }),
+    dispatchProof({ expiration: `${proofNowSeconds + 60}.0` }), dispatchProof({ id: draftId.toUpperCase() }),
+    dispatchProof({ nonce: "B".repeat(32) }), dispatchProof({ nonce: "b".repeat(31) }),
+    dispatchProof({ key: "wrong-secret" }), dispatchProof({ version: "v2" }),
+    `${valid.slice(0, -1)}${valid.endsWith("0") ? "1" : "0"}`, `${valid}:extra`,
+  ]) {
+    const { handler, calls } = fixture({ env: { BLOG_NOTIFY_AUTH_MODE: "proof" }, now: () => proofNow });
+    const result = await handler(proofRequest(proof));
+    assert.equal(result.status, 401);
+    assert.deepEqual(await result.json(), { error: "unauthorized" });
+    assert.equal(calls.length, 0);
+  }
+});
+
+test("proofs cannot authorize an absent, different or noncanonical body draft or caller-supplied content", async () => {
+  for (const body of [
+    {}, { draftId: null }, { draftId: job.claimToken }, { draftId: draftId.toUpperCase() },
+    { draft_id: draftId }, { draftId, content: "caller content" }, { draftId, to: owner },
+  ]) {
+    const { handler, calls } = fixture({ env: { BLOG_NOTIFY_AUTH_MODE: "proof" }, now: () => proofNow });
+    const result = await handler(proofRequest(dispatchProof(), body));
+    assert.ok([400, 401].includes(result.status));
+    assert.equal(calls.length, 0);
+  }
+});
+
+test("proof-only mode rejects bearer credentials without fallback even alongside a valid proof", async () => {
+  for (const req of [request({ draftId }), proofRequest(dispatchProof(), { draftId }, { authorization: `Bearer ${secret}` }),
+    new Request("https://edge.example.invalid/line-notify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ draftId }) })]) {
+    const { handler, calls } = fixture({ env: { BLOG_NOTIFY_AUTH_MODE: "proof" }, now: () => proofNow });
+    const result = await handler(req);
+    assert.equal(result.status, 401);
+    assert.equal(calls.length, 0);
+  }
+});
 
 test("text chunks preserve every character and do not split surrogate pairs", () => {
   const value = ("一二三😀四五六\n".repeat(1500));

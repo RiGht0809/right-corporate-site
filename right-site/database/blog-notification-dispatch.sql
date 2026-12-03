@@ -2,10 +2,10 @@
 -- Project endpoint is fixed here; neither draft data nor a caller can choose a destination.
 -- Prerequisites for an operator to enable delivery AFTER LINE setup:
 --   1. Install pg_net in this project (Vault is already installed).
---   2. Deploy line-notify with its own BLOG_NOTIFY_SECRET authentication.
+--   2. Deploy line-notify with BLOG_NOTIFY_AUTH_MODE=proof and the HTTPS review URL.
 --   3. Store that SAME secret in Vault as right_blog_notify_secret (at least 32 chars).
 --      Do not put the actual secret into this file, SQL history, or client-side settings.
---   4. Pair the owner and configure LINE_CHANNEL_ACCESS_TOKEN / LINE_APPROVAL_SECRET.
+--   4. Pair the owner and configure LINE_CHANNEL_ACCESS_TOKEN.
 --   5. As service_role/postgres, SELECT public.configure_blog_notification_dispatch(true, true);
 --      The second true requires pg_cron already installed; this script never installs extensions.
 -- To pause dispatch, call configure_blog_notification_dispatch(false, false).
@@ -30,10 +30,12 @@ create or replace function public.blog_dispatch_notification_internal(p_draft_id
 returns jsonb language plpgsql security definer set search_path = ''
 as $$
 declare
-  notify_secret text;
+  secret text;
   secret_count integer;
+  target_draft uuid;
   request_id bigint;
-  request_body jsonb;
+  proof_input text;
+  proof text;
   is_service boolean;
 begin
   is_service := coalesce(auth.role() = 'service_role', false)
@@ -47,38 +49,42 @@ begin
     or not exists (select 1 from pg_catalog.pg_extension where extname = 'supabase_vault') then
     return pg_catalog.jsonb_build_object('queued', false, 'reason', 'not_configured');
   end if;
-  if not exists (
-    select 1 from public.blog_notification_outbox o
-      join public.blog_drafts d on d.id = o.draft_id
-    where (p_draft_id is null or o.draft_id = p_draft_id)
-      and d.status = 'pending_review' and d.revision_requested_at is null
-      and d.revision = o.revision and d.content_hash = o.content_hash and o.attempts < 10
-      and ((o.status = 'pending' and o.retry_after <= now())
-        or (o.status = 'sending' and o.locked_until < now()))
-  ) then
+
+  select d.id into target_draft
+  from public.blog_notification_outbox o
+  join public.blog_drafts d on d.id = o.draft_id
+  where (p_draft_id is null or d.id = p_draft_id)
+    and d.status = 'pending_review' and d.revision_requested_at is null
+    and d.revision = o.revision and d.content_hash = o.content_hash and o.attempts < 10
+    and ((o.status = 'pending' and o.retry_after <= now())
+      or (o.status = 'sending' and o.locked_until < now()))
+  order by o.retry_after, o.created_at, o.id
+  limit 1;
+  if target_draft is null then
     return pg_catalog.jsonb_build_object('queued', false, 'reason', 'idle');
   end if;
-  -- Dynamic queries keep installation safe if Vault/pg_net are not enabled yet.
+
   execute 'select count(*), min(decrypted_secret) from vault.decrypted_secrets where name = $1'
-    into secret_count, notify_secret using 'right_blog_notify_secret';
-  if secret_count <> 1 or length(coalesce(notify_secret, '')) < 32
-    or notify_secret ~ '[[:space:][:cntrl:]]' then
+    into secret_count, secret using 'right_blog_notify_secret';
+  if secret_count <> 1 or length(coalesce(secret, '')) < 32 or secret ~ '[[:space:][:cntrl:]]' then
     return pg_catalog.jsonb_build_object('queued', false, 'reason', 'not_configured');
   end if;
-  request_body := case when p_draft_id is null then '{}'::jsonb
-    else pg_catalog.jsonb_build_object('draftId', p_draft_id) end;
-  -- pg_net dispatches after this transaction commits. No user content is sent:
-  -- the worker reclaims the current private revision using its service credentials.
+  proof_input := pg_catalog.format('v1:%s:%s:%s',
+    floor(extract(epoch from clock_timestamp()))::bigint + 60,
+    target_draft, pg_catalog.encode(extensions.gen_random_bytes(16), 'hex'));
+  proof := proof_input || ':' || pg_catalog.encode(extensions.hmac(
+    pg_catalog.convert_to(proof_input, 'UTF8'), pg_catalog.convert_to(secret, 'UTF8'), 'sha256'), 'hex');
+
+  -- pg_net dispatches only after the save commits. The proof can only wake the
+  -- one draft for 60 seconds. Claim leases and LINE retry keys deduplicate work.
   execute 'select net.http_post(url := $1, body := $2, headers := $3, timeout_milliseconds := $4)'
     into request_id using
-      'https://zwmbmwsdamtliafkyyyg.supabase.co/functions/v1/line-notify',
-      request_body,
-      pg_catalog.jsonb_build_object('content-type', 'application/json', 'authorization', 'Bearer ' || notify_secret),
-      90000;
-  return pg_catalog.jsonb_build_object('queued', true);
+    'https://zwmbmwsdamtliafkyyyg.supabase.co/functions/v1/line-notify',
+    pg_catalog.jsonb_build_object('draftId', target_draft),
+    pg_catalog.jsonb_build_object('content-type', 'application/json', 'x-right-blog-proof', proof),
+    90000;
+  return pg_catalog.jsonb_build_object('queued', request_id is not null, 'requestId', request_id);
 exception when others then
-  -- Dispatch downtime must leave a saved draft and pending outbox intact.
-  -- Do not expose SQL errors: pg_net errors can contain authentication headers.
   return pg_catalog.jsonb_build_object('queued', false, 'reason', 'dispatch_unavailable');
 end $$;
 
@@ -159,8 +165,9 @@ begin
   return pg_catalog.jsonb_build_object('enabled', p_enabled, 'retryCronEnabled', p_enable_retry_cron);
 end $$;
 
-revoke all on function public.blog_dispatch_notification_internal(uuid),
-  public.blog_wake_notification_trigger(), public.wake_blog_notifications(),
+revoke all on function public.blog_dispatch_notification_internal(uuid)
+  from public, anon, authenticated, service_role;
+revoke all on function public.blog_wake_notification_trigger(), public.wake_blog_notifications(),
   public.configure_blog_notification_dispatch(boolean, boolean) from public, anon, authenticated;
 grant execute on function public.wake_blog_notifications(),
   public.configure_blog_notification_dispatch(boolean, boolean) to service_role;
