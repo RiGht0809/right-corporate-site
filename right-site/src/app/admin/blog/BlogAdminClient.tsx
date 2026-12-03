@@ -10,7 +10,7 @@ import {
 } from "@/lib/blog";
 import {
   BlogAuthError, clearBlogSession, readBlogSession, refreshBlogSession,
-  signInBlog, signOutBlog, storeBlogSession, type BlogAuthSession,
+  signInBlog, signOutBlog, startGoogleBlogLogin, storeBlogSession, type BlogAuthSession,
 } from "@/lib/blog/auth";
 import type { BlogReviewTarget } from "@/lib/blog/types";
 import { BlogNotifiedReview } from "./BlogNotifiedReview";
@@ -239,6 +239,12 @@ export function BlogAdminClient({ reviewTarget }: { reviewTarget: BlogReviewTarg
     finally { setPassword(""); setBusy(""); setNotice("ログアウトしました。"); }
   }
 
+  async function loginWithGoogle() {
+    setBusy("google"); setError(""); setNotice("");
+    try { await startGoogleBlogLogin(reviewTarget); }
+    catch { setError("Googleログインを開始できませんでした。SafariまたはChromeで確認リンクを開き直してください。"); setBusy(""); }
+  }
+
   async function openDraft(id: string, discard = false) {
     if (!discard && !mayLeaveEditor()) return;
     if (discard && dirty && !window.confirm("入力中の変更を破棄し、保存先の最新版を読み直しますか？")) return;
@@ -340,7 +346,12 @@ export function BlogAdminClient({ reviewTarget }: { reviewTarget: BlogReviewTarg
       ) : !session ? (
         <form onSubmit={login} className="max-w-md border-t border-[#25242120] pt-7">
           <h2 className="font-display text-lg">管理画面へログイン</h2>
-          <p className="mt-3 text-sm leading-[1.9] text-[#68645D]">FieldMapで使っているアカウントのメールアドレスとパスワードを入力してください。</p>
+          <p className="mt-3 text-sm leading-[1.9] text-[#68645D]">ブログ管理に登録したGoogleアカウントを選んでください。</p>
+          <button type="button" disabled={Boolean(busy)} className={`${buttonClass} mt-5`} onClick={() => void loginWithGoogle()}>
+            {busy === "google" ? "Googleへ移動しています…" : "Googleでログイン"}
+          </button>
+          <p className="mt-3 text-xs leading-[1.8] text-[#68645D]">LINE内でGoogleログインが開けない場合は、確認リンクをSafariまたはChromeで開いてください。</p>
+          <p className="mt-7 border-t border-[#25242120] pt-5 text-sm text-[#68645D]">メールアドレスとパスワードでもログインできます。</p>
           <label className="mt-6 block text-sm" htmlFor="blog-email">メールアドレス<input id="blog-email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} className={inputClass} disabled={Boolean(busy)} /></label>
           <label className="mt-5 block text-sm" htmlFor="blog-password">パスワード<input id="blog-password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className={inputClass} disabled={Boolean(busy)} /></label>
           <button type="submit" disabled={Boolean(busy)} className={`${buttonClass} mt-7`}>{busy === "login" ? "ログインしています…" : "ログイン"}</button>
