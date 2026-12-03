@@ -1,0 +1,1204 @@
+/* American casual theme shared by the public pages and blog. */
+
+.right-american {
+  --navy: #172e40;
+  --paper: #f4efe4;
+  --rust: #b64b35;
+  --denim: #3d5d70;
+  --ink: #172e40;
+  --muted: #6d756f;
+  --line: #172e4029;
+  --background: #f4efe4;
+  --foreground: #172e40;
+  --card: #fffdf8;
+  --card-foreground: #172e40;
+  --popover: #fffdf8;
+  --popover-foreground: #172e40;
+  --primary: #172e40;
+  --primary-foreground: #f4efe4;
+  --secondary: #e8e3d7;
+  --secondary-foreground: #172e40;
+  --muted-foreground: #6d756f;
+  --accent: #e8e3d7;
+  --accent-foreground: #172e40;
+  --destructive: #a53e2b;
+  --border: #172e4029;
+  --input: #172e4040;
+  --ring: #b64b35;
+  --radius: .15rem;
+}
+
+.right-american {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: Arial,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  font-size: 16px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
+
+.right-american button,
+.right-american input,
+.right-american textarea,
+.right-american select {
+  font: inherit;
+}
+
+.right-american button,
+.right-american a,
+.right-american input,
+.right-american textarea,
+.right-american select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.right-american button {
+  cursor: pointer;
+}
+
+.right-american button:disabled {
+  cursor: not-allowed;
+}
+
+.right-american a {
+  color: inherit;
+}
+
+.right-american img {
+  display: block;
+  max-width: 100%;
+}
+
+.right-american ::selection {
+  background: #b64b3533;
+}
+
+.right-american :focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 4px;
+}
+
+.right-american .container {
+  width: min(1200px,calc(100% - 96px));
+  margin-inline: auto;
+}
+
+.right-american .eyebrow {
+  display: block;
+  margin: 0 0 22px;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 800;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+
+.right-american .button,
+.right-american .button-secondary {
+  display: inline-flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 28px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  transition: background .18s ease,color .18s ease,border-color .18s ease;
+}
+
+.right-american .button {
+  color: #fff9ef;
+  background: var(--rust);
+}
+
+.right-american .button:hover {
+  background: #943c2a;
+}
+
+.right-american .button-secondary {
+  color: var(--navy);
+  background: transparent;
+  border-color: var(--navy);
+}
+
+.right-american .button-secondary:hover {
+  color: var(--paper);
+  background: var(--navy);
+}
+
+.right-american .button:disabled,
+.right-american .button-secondary:disabled {
+  opacity: .5;
+}
+
+.right-american .page-intro {
+  padding-block: 76px 54px;
+  border-bottom: 1px solid var(--line);
+}
+
+.right-american .page-intro h1 {
+  max-width: 900px;
+  margin: 0;
+  font-size: clamp(34px,5.5vw,68px);
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: -.04em;
+}
+
+.right-american .page-intro p:not(.eyebrow) {
+  max-width: 680px;
+  margin: 24px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.right-american .skip-link {
+  position: fixed;
+  top: 8px;
+  left: 12px;
+  z-index: 200;
+  padding: 10px 18px;
+  color: white;
+  background: var(--navy);
+  transform: translateY(-150%);
+}
+
+.right-american .skip-link:focus {
+  transform: translateY(0);
+}
+
+.right-american .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.right-american .header-inner {
+  display: flex;
+  min-height: 89px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.right-american .brand-link {
+  display: block;
+  flex-shrink: 0;
+  width: 153px;
+}
+
+.right-american .brand-link img {
+  width: 100%;
+  height: auto;
+}
+
+.right-american .desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 29px;
+}
+
+.right-american .desktop-nav a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.right-american .desktop-nav a:not(.nav-contact):hover {
+  color: var(--rust);
+}
+
+.right-american .desktop-nav .nav-contact {
+  min-height: 47px;
+  padding: 9px 22px;
+  color: var(--paper);
+  background: var(--navy);
+}
+
+.right-american .desktop-nav .nav-contact:hover {
+  background: var(--rust);
+}
+
+.right-american .menu-toggle,
+.right-american .mobile-nav {
+  display: none;
+}
+
+.right-american .home-hero {
+  position: relative;
+  padding: 54px 0 55px;
+}
+
+.right-american .hero-grid {
+  display: grid;
+  grid-template-columns: .95fr 1.05fr;
+  gap: 64px;
+  align-items: center;
+}
+
+.right-american .hero-copy {
+  position: relative;
+  z-index: 2;
+  padding-bottom: 16px;
+}
+
+.right-american .hero-copy .eyebrow {
+  margin-bottom: 29px;
+  color: var(--rust);
+}
+
+.right-american .hero-word {
+  margin: 0 0 28px -7px;
+  font-family: Georgia,"Times New Roman",serif;
+  font-size: clamp(92px,10.8vw,153px);
+  line-height: .85;
+  font-weight: 700;
+  letter-spacing: -.075em;
+}
+
+.right-american .hero-word span {
+  color: var(--rust);
+}
+
+.right-american .hero-copy h1 {
+  margin: 31px 0 16px;
+  font-size: clamp(23px,2.25vw,31px);
+  line-height: 1.65;
+  font-weight: 800;
+  letter-spacing: .015em;
+}
+
+.right-american .hero-lead {
+  max-width: 420px;
+  margin: 0;
+  color: #5f6867;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.right-american .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  align-items: center;
+  margin-top: 27px;
+}
+
+.right-american .hero-note {
+  color: #67716e;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.right-american .hero-photo {
+  position: relative;
+  margin: 0;
+  align-self: stretch;
+}
+
+.right-american .hero-photo img {
+  width: 100%;
+  height: 100%;
+  min-height: 566px;
+  max-height: 650px;
+  object-fit: cover;
+  object-position: 62% center;
+}
+
+.right-american .hero-photo figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 19px;
+  color: var(--paper);
+  background: #172e40ed;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: .1em;
+}
+
+.right-american .hero-grid>*,
+.right-american .journal-grid>*,
+.right-american .section-topline>*,
+.right-american .about-grid>*,
+.right-american .service-row>* {
+  min-width: 0;
+}
+
+.right-american .heritage-rule {
+  height: 11px;
+  background: linear-gradient(to bottom,var(--navy) 0 36%,var(--paper) 36% 45%,var(--rust) 45% 72%,var(--paper) 72% 81%,var(--navy) 81% 100%);
+}
+
+.right-american .home-services {
+  padding: 94px 0 100px;
+}
+
+.right-american .section-topline {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 100px;
+  align-items: end;
+  margin-bottom: 52px;
+}
+
+.right-american .section-topline h2 {
+  margin: 0;
+  font-size: clamp(28px,3vw,39px);
+  line-height: 1.6;
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+
+.right-american .section-topline .section-description {
+  max-width: 440px;
+  margin: 0 0 7px;
+  color: #5f6867;
+  font-size: 16px;
+  line-height: 1.95;
+}
+
+.right-american .service-list {
+  border-top: 1px solid var(--navy);
+}
+
+.right-american .service-row {
+  display: grid;
+  grid-template-columns: 1fr 1.18fr;
+  gap: 32px;
+  align-items: start;
+  padding: 36px 0 38px;
+  border-bottom: 1px solid var(--line);
+}
+
+.right-american .service-heading h3 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: -.02em;
+}
+
+.right-american .service-text h4 {
+  margin: 0 0 11px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.right-american .service-text p {
+  margin: 0;
+  color: #606c6c;
+  font-size: 16px;
+  line-height: 1.95;
+}
+
+.right-american .text-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-top: 15px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.right-american .text-link:hover {
+  color: var(--rust);
+}
+
+.right-american .home-about {
+  padding: 90px 0 76px;
+  color: var(--paper);
+  background: var(--navy);
+}
+
+.right-american .about-grid {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+
+.right-american .about-photo {
+  margin: 0;
+}
+
+.right-american .about-photo img {
+  width: 100%;
+  height: 405px;
+  object-fit: cover;
+  object-position: 100% center;
+}
+
+.right-american .about-copy .eyebrow {
+  color: #d8a287;
+}
+
+.right-american .about-copy h2 {
+  margin: 0 0 25px;
+  font-size: clamp(27px,3vw,40px);
+  line-height: 1.55;
+  font-weight: 700;
+  letter-spacing: .015em;
+}
+
+.right-american .about-copy p:not(.eyebrow) {
+  margin: 0;
+  color: #d2d7d4;
+  font-size: 16px;
+  line-height: 2;
+}
+
+.right-american .about-signature {
+  display: block;
+  margin-top: 25px;
+  font-family: Georgia,"Times New Roman",serif;
+  font-size: 23px;
+  line-height: 1.4;
+  font-style: italic;
+}
+
+.right-american .about-principles {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 37px;
+  margin: 58px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.right-american .about-principles li {
+  padding-top: 21px;
+  border-top: 1px solid #f4efe44f;
+}
+
+.right-american .about-principles h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.right-american .about-principles p {
+  margin: 0;
+  color: #bfc9c7;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.right-american .home-journal {
+  padding: 99px 0 87px;
+}
+
+.right-american .journal-grid {
+  display: grid;
+  grid-template-columns: .95fr 1.05fr;
+  gap: 65px;
+  align-items: center;
+}
+
+.right-american .journal-title {
+  font-family: Georgia,"Times New Roman",serif;
+  font-size: clamp(64px,7.7vw,103px);
+  line-height: .95;
+  font-weight: 700;
+  letter-spacing: -.065em;
+}
+
+.right-american .journal-title span {
+  display: block;
+  font-style: italic;
+  color: var(--rust);
+}
+
+.right-american .journal-copy h2 {
+  margin: 0 0 21px;
+  font-size: 31px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.right-american .journal-copy p:not(.eyebrow) {
+  margin: 0;
+  max-width: 480px;
+  font-size: 16px;
+  color: #606c6c;
+  line-height: 1.95;
+}
+
+.right-american .journal-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 30px;
+  margin: 32px 0 0;
+  padding: 21px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.right-american .telecom-section {
+  padding: 0 0 88px;
+}
+
+.right-american .telecom-panel {
+  display: grid;
+  grid-template-columns: 180px 1fr auto;
+  gap: 32px;
+  align-items: center;
+  padding: 26px;
+  border: 1px solid var(--line);
+  background: #ffffff40;
+}
+
+.right-american .telecom-panel img {
+  width: 180px;
+  height: 137px;
+  object-fit: cover;
+}
+
+.right-american .telecom-panel .eyebrow {
+  margin-bottom: 10px;
+  font-size: 10px;
+  color: var(--rust);
+}
+
+.right-american .telecom-panel h2 {
+  margin: 0 0 10px;
+  font-size: 21px;
+  line-height: 1.6;
+  font-weight: 700;
+}
+
+.right-american .telecom-panel p:not(.eyebrow) {
+  max-width: 490px;
+  margin: 0;
+  color: #606c6c;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.right-american .telecom-panel .text-link {
+  white-space: nowrap;
+}
+
+.right-american .contact-band {
+  padding: 62px 0 65px;
+  color: var(--paper);
+  background: var(--rust);
+}
+
+.right-american .contact-band .container {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 55px;
+  align-items: center;
+}
+
+.right-american .contact-band .eyebrow {
+  margin-bottom: 16px;
+  color: #f9d9ca;
+}
+
+.right-american .contact-band h2 {
+  margin: 0 0 14px;
+  font-size: clamp(29px,3.6vw,45px);
+  font-weight: 800;
+  line-height: 1.55;
+}
+
+.right-american .contact-band p:not(.eyebrow) {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.9;
+  color: #f6e3d8;
+}
+
+.right-american .contact-band .button {
+  min-width: 248px;
+  background: var(--paper);
+  color: var(--navy);
+}
+
+.right-american .contact-band .button:hover {
+  background: #fffdf8;
+}
+
+.right-american .site-footer {
+  color: var(--paper);
+  background: var(--navy);
+}
+
+.right-american .footer-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 100px;
+  padding: 65px 0 52px;
+}
+
+.right-american .footer-brand {
+  display: inline-block;
+  width: 158px;
+  padding: 13px 15px;
+  background: var(--paper);
+}
+
+.right-american .footer-brand img {
+  width: 100%;
+  height: auto;
+}
+
+.right-american .footer-tagline {
+  margin: 24px 0 13px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.right-american .footer-description {
+  max-width: 350px;
+  margin: 0;
+  color: #bbc6c8;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.right-american .footer-company h2 {
+  margin: 0 0 16px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.right-american .footer-company address {
+  margin: 0;
+  font-style: normal;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.right-american .footer-company .footer-phone {
+  display: inline-block;
+  margin-top: 19px;
+  color: var(--paper);
+  font-family: Georgia,"Times New Roman",serif;
+  font-size: 29px;
+  letter-spacing: .02em;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.right-american .footer-hours,
+.right-american .footer-license {
+  margin: 5px 0 0;
+  color: #bbc6c8;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.right-american .footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px 0 27px;
+  border-top: 1px solid #f4efe436;
+}
+
+.right-american .footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.right-american .footer-links a {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  color: #d9dfdb;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.right-american .footer-links a:hover {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.right-american .copyright {
+  font-size: 11px;
+  color: #aebfc3;
+}
+
+@media (max-width:1100px) {
+  .right-american .container {
+    width: calc(100% - 64px);
+  }
+
+  .right-american .hero-grid {
+    gap: 39px;
+  }
+
+  .right-american .hero-word {
+    font-size: 11.5vw;
+  }
+
+  .right-american .hero-photo img {
+    min-height: 570px;
+  }
+
+  .right-american .desktop-nav {
+    gap: 20px;
+  }
+
+  .right-american .desktop-nav a {
+    font-size: 13px;
+  }
+
+  .right-american .section-topline {
+    gap: 60px;
+  }
+
+  .right-american .about-grid {
+    gap: 48px;
+  }
+
+  .right-american .telecom-panel {
+    grid-template-columns: 150px 1fr;
+    gap: 25px;
+  }
+
+  .right-american .telecom-panel img {
+    width: 150px;
+    height: 145px;
+    grid-row: span 2;
+  }
+
+  .right-american .telecom-panel .text-link {
+    margin: -7px 0 0;
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+@media (max-width:760px) {
+  .right-american .container {
+    width: calc(100% - 44px);
+  }
+
+  .right-american .header-inner {
+    min-height: 77px;
+    gap: 20px;
+  }
+
+  .right-american .brand-link {
+    width: 133px;
+  }
+
+  .right-american .desktop-nav {
+    display: none;
+  }
+
+  .right-american .menu-toggle {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 11px;
+    border: 0;
+    padding: 5px 0 5px 10px;
+    background: transparent;
+    color: var(--navy);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .1em;
+  }
+
+  .right-american .menu-icon {
+    display: grid;
+    gap: 5px;
+    width: 21px;
+  }
+
+  .right-american .menu-icon i {
+    display: block;
+    width: 21px;
+    height: 1.5px;
+    background: var(--navy);
+    transition: transform .2s;
+  }
+
+  .right-american .menu-toggle[aria-expanded="true"] .menu-icon i:first-child {
+    transform: translateY(3.25px) rotate(45deg);
+  }
+
+  .right-american .menu-toggle[aria-expanded="true"] .menu-icon i:last-child {
+    transform: translateY(-3.25px) rotate(-45deg);
+  }
+
+  .right-american .mobile-nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: grid;
+    padding: 14px 22px 24px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+    box-shadow: 0 16px 24px #172e4012;
+  }
+
+  .right-american .mobile-nav a {
+    min-height: 52px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .right-american .mobile-nav a:last-child {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .right-american .eyebrow {
+    margin-bottom: 17px;
+    font-size: 11px;
+  }
+
+  .right-american .page-intro {
+    padding-block: 48px 35px;
+  }
+
+  .right-american .home-hero {
+    padding: 35px 0 40px;
+  }
+
+  .right-american .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .right-american .hero-copy {
+    padding: 0;
+  }
+
+  .right-american .hero-copy .eyebrow {
+    margin-bottom: 22px;
+    font-size: 10px;
+  }
+
+  .right-american .hero-word {
+    margin-left: -3px;
+    margin-bottom: 22px;
+    font-size: clamp(76px,23vw,150px);
+    line-height: .88;
+  }
+
+  .right-american .hero-copy h1 {
+    margin-top: 24px;
+    font-size: 24px;
+    line-height: 1.7;
+  }
+
+  .right-american .hero-lead {
+    max-width: 520px;
+    font-size: 16px;
+  }
+
+  .right-american .hero-actions {
+    gap: 15px;
+    margin-top: 23px;
+  }
+
+  .right-american .hero-actions .button {
+    min-height: 52px;
+    padding: 14px 24px;
+    font-size: 15px;
+  }
+
+  .right-american .hero-note {
+    font-size: 10px;
+  }
+
+  .right-american .hero-photo {
+    margin-right: -22px;
+  }
+
+  .right-american .hero-photo img {
+    min-height: 0;
+    height: 355px;
+    max-height: none;
+    object-position: center;
+  }
+
+  .right-american .hero-photo figcaption {
+    font-size: 8px;
+    padding: 11px 16px;
+  }
+
+  .right-american .heritage-rule {
+    height: 8px;
+  }
+
+  .right-american .home-services {
+    padding: 59px 0 62px;
+  }
+
+  .right-american .section-topline {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    margin-bottom: 31px;
+  }
+
+  .right-american .section-topline h2 {
+    font-size: 29px;
+  }
+
+  .right-american .section-topline .section-description {
+    max-width: 550px;
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .right-american .service-row {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 27px 0;
+  }
+
+  .right-american .service-heading h3 {
+    font-size: 26px;
+  }
+
+  .right-american .service-text h4 {
+    font-size: 16px;
+    line-height: 1.8;
+  }
+
+  .right-american .service-text p {
+    font-size: 16px;
+  }
+
+  .right-american .text-link {
+    margin-top: 9px;
+    font-size: 13px;
+  }
+
+  .right-american .home-about {
+    padding: 54px 0 52px;
+  }
+
+  .right-american .about-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .right-american .about-photo img {
+    height: 285px;
+    object-position: 100% center;
+  }
+
+  .right-american .about-copy h2 {
+    margin-bottom: 22px;
+    font-size: 31px;
+    line-height: 1.55;
+  }
+
+  .right-american .about-copy p:not(.eyebrow) {
+    font-size: 16px;
+  }
+
+  .right-american .about-signature {
+    margin-top: 22px;
+    font-size: 21px;
+  }
+
+  .right-american .about-principles {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    margin-top: 36px;
+  }
+
+  .right-american .about-principles li {
+    padding-top: 18px;
+  }
+
+  .right-american .about-principles h3 {
+    font-size: 17px;
+  }
+
+  .right-american .about-principles p {
+    font-size: 16px;
+  }
+
+  .right-american .home-journal {
+    padding: 59px 0 53px;
+  }
+
+  .right-american .journal-grid {
+    grid-template-columns: 1fr;
+    gap: 29px;
+  }
+
+  .right-american .journal-title {
+    font-size: clamp(55px,18vw,107px);
+  }
+
+  .right-american .journal-copy h2 {
+    font-size: 27px;
+  }
+
+  .right-american .journal-copy p:not(.eyebrow) {
+    font-size: 16px;
+  }
+
+  .right-american .journal-topics {
+    gap: 10px 21px;
+    margin-top: 25px;
+    padding-top: 19px;
+    font-size: 12px;
+  }
+
+  .right-american .telecom-section {
+    padding-bottom: 54px;
+  }
+
+  .right-american .telecom-panel {
+    grid-template-columns: 1fr;
+    padding: 21px;
+    gap: 21px;
+  }
+
+  .right-american .telecom-panel img {
+    width: 100%;
+    height: 155px;
+    grid-row: auto;
+  }
+
+  .right-american .telecom-panel .text-link {
+    grid-column: 1;
+    margin: -8px 0 0;
+  }
+
+  .right-american .telecom-panel h2 {
+    font-size: 21px;
+  }
+
+  .right-american .telecom-panel p:not(.eyebrow) {
+    font-size: 16px;
+  }
+
+  .right-american .contact-band {
+    padding: 46px 0 49px;
+  }
+
+  .right-american .contact-band .container {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .right-american .contact-band h2 {
+    font-size: 29px;
+  }
+
+  .right-american .contact-band p:not(.eyebrow) {
+    font-size: 16px;
+  }
+
+  .right-american .contact-band .button {
+    width: 100%;
+    min-height: 56px;
+  }
+
+  .right-american .footer-top {
+    grid-template-columns: 1fr;
+    gap: 38px;
+    padding: 46px 0 36px;
+  }
+
+  .right-american .footer-brand {
+    width: 143px;
+    padding: 12px 14px;
+  }
+
+  .right-american .footer-tagline {
+    font-size: 20px;
+  }
+
+  .right-american .footer-description,
+  .right-american .footer-company address {
+    font-size: 16px;
+  }
+
+  .right-american .footer-company .footer-phone {
+    font-size: 28px;
+  }
+
+  .right-american .footer-hours,
+  .right-american .footer-license {
+    font-size: 11px;
+  }
+
+  .right-american .footer-bottom {
+    display: block;
+    padding: 20px 0 25px;
+  }
+
+  .right-american .footer-links {
+    gap: 8px 20px;
+  }
+
+  .right-american .footer-links a {
+    min-height: 37px;
+    font-size: 12px;
+  }
+
+  .right-american .copyright {
+    display: block;
+    margin-top: 18px;
+    font-size: 10px;
+  }
+}
+
+.right-american .font-display {
+  font-family: var(--font-sans-jp),sans-serif;
+  font-weight: 700;
+}
+
+.right-american #services,
+.right-american #about {
+  scroll-margin-top: 100px;
+}
+
+.right-american .site-header .mobile-nav a:last-child {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.right-american .home-journal {
+  padding-bottom: 35px;
+}
+
+.right-american .home-journal + section {
+  padding-top: 0;
+  background: var(--paper);
+}
