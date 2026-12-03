@@ -9,17 +9,17 @@
 | 保存先 | FieldMapで使用中のSupabaseプロジェクト `zwmbmwsdamtliafkyyyg` を共用。ブログ用のテーブル・権限を分ける |
 | 公開ページ | `/blog` と `/blog/[slug]`。公開済みのスナップショットだけを表示する |
 | 手動執筆 | `/admin/blog`。既存のSupabaseメール・パスワードでログインし、`blog_admins` に登録された利用者だけが操作する |
-| 日次ChatGPTタスク | **未作成**。実行時刻を日本時間で決め、`BLOG_DAILY_TASK.md` の指示文を設定してから開始する |
-| LINE・通知処理 | 既存Webhook、秘密情報、本人連携、通知の呼出設定と実機確認が完了するまで、接続済み・稼働済みと扱わない |
-| 自動通知の呼出 | outboxから `line-notify` へのサーバー呼出処理は配置済み・初期無効。秘密値・本人連携の設定前は**下書き保存のみで、LINE自動通知は未稼働** |
+| 日次ChatGPTタスク | `RiGht 不動産コラム` を日本時間の毎朝8時頃で設定。運用プロンプトは `BLOG_DAILY_TASK.md` |
+| LINE・通知処理 | 登録済みの本人に原稿と確認リンクを送る。問い合わせに使うWebhookの設定はそのまま |
+| 自動通知の呼出 | outboxから `line-notify` を対象原稿限定・60秒の署名で起動。再試行は5分間隔で、送信対象がある場合のみ処理する |
 
 ChatGPTのネイティブなタスクとSupabaseコネクタを使用するため、原稿生成用のOpenAI APIキーは不要です。既存FieldMapの顧客・物件データを記事の材料として読み出す必要はありません。
 
 ## 初回設定
 
-1. ブログ用のマイグレーション `database/blog.sql`、`database/blog-notification-dispatch.sql`、`database/blog-browser-review.sql` を適用する。未承認原稿を匿名ユーザーが読めないことを確認し、管理に使う既存の認証UIDだけを `blog_admins` に登録する。
+1. 新規導入では `database/blog.sql`、`database/blog-notification-dispatch.sql`、`database/blog-browser-review.sql`、`database/blog-daily-once.sql` を順に適用する。旧版の通知処理を更新する場合は `database/blog-notification-proof.sql` で署名方式へ移行する。未承認原稿を匿名ユーザーが読めないことを確認し、管理に使う既存の認証UIDだけを `blog_admins` に登録する。
 2. 受信確認済みの本人のLINE宛先を `blog_settings` に設定し、管理画面で連携状態を確認する。顧客のLINE IDを指定しない。
-3. `line-notify` に `BLOG_REVIEW_URL` を設定する。正式なブログ管理画面のHTTPS URLを設定し、配信を有効にする前にログイン画面が表示されることを確認する。問い合わせに使うLINE公式アカウントのWebhook設定は維持する。
+3. `line-notify` に `BLOG_NOTIFY_AUTH_MODE=proof` と `BLOG_REVIEW_URL` を設定する。正式なブログ管理画面のHTTPS URLを設定し、配信を有効にする前にログインが必要なことを確認する。問い合わせに使うLINE公式アカウントのWebhook設定は維持する。
 4. `tests/blog-browser-review.test.sql` をロールバック前提で実行し、第三者が承認できないこと、古い版や通知されていない版を公開できないことを確認する。
 5. 非公開キューを消費する `line-notify` の呼出設定を行い、日次原稿と管理画面からの確認依頼の両方がLINEへ届くことを確認する。DBの `pg_notify` だけではHTTP送信されない。通知用の秘密情報はprivate設定・Vault等に保存し、ブラウザーや公開設定から渡さない。**キュー保存の成功とLINE通知の成功は別**。呼出処理が未設定なら、原稿を保存しただけでは運用開始にならない。
 6. 下の受入確認を完了し、日次ChatGPTタスクを作成する。実行時刻とタイムゾーン `Asia/Tokyo` を設定し、初回の実行結果を確認する。
@@ -29,7 +29,8 @@ ChatGPTのネイティブなタスクとSupabaseコネクタを使用するた�
 | `LINE_CHANNEL_SECRET` | 既存の該当チャネルのWebhook署名を検証 |
 | `LINE_CHANNEL_ACCESS_TOKEN` | 本人への原稿送信と操作結果の返信 |
 | `LINE_APPROVAL_SECRET` | 記事ID・版・内容識別を含む承認ボタンの署名。32文字以上 |
-| `BLOG_NOTIFY_SECRET` | `line-notify` の呼出認証。32文字以上。ブラウザーへ渡さない |
+| `BLOG_NOTIFY_SECRET` | 呼出署名用の秘密値。32文字以上。Supabase Vault と Edge秘密設定で同じ値を使う |
+| `BLOG_NOTIFY_AUTH_MODE` | 本番は `proof`。期限付き署名のみ受け付ける |
 | `BLOG_REVIEW_URL` | 確認画面方式では必須。LINEから開くブログ管理画面の固定HTTPS URL |
 | `BLOG_SITE_URL` | 旧方式の管理画面リンク用。確認画面方式では `BLOG_REVIEW_URL` を使用 |
 | `LINE_ADMIN_USER_ID` | 任意の旧許可設定。通常は使わず、本人の登録コード連携を使用 |
@@ -39,7 +40,7 @@ ChatGPTのネイティブなタスクとSupabaseコネクタを使用するた�
 
 ### 日次原稿
 
-ChatGPTタスクが日本時間の当日を `workflowDate` とし、600〜1,000文字の原稿を作成します。Supabaseコネクタのサービス権限で `queue_blog_draft(jsonb)` へ保存すると、非公開原稿と通知対象を登録します。同じ日本日付の再実行で、別の記事を追加しない設計です。
+ChatGPTタスクが日本時間の当日を `workflowDate` とし、600〜1,000文字の原稿を作成します。Supabaseコネクタのサービス権限で `queue_blog_draft_once(jsonb)` へ保存すると、非公開原稿と通知対象を登録します。同じ日本日付に原稿があれば、そのまま返して保存や通知を繰り返しません。
 
 ### 自分で書く場合
 
