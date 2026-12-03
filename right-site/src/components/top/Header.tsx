@@ -51,7 +51,7 @@ export function Header() {
         {/* PC用ナビゲーション */}
         <nav
           aria-label="メインメニュー"
-          className="hidden items-center gap-10 md:flex"
+          className="hidden items-center gap-5 lg:gap-8 md:flex"
         >
           {NAV_LINKS.map((link) => (
             <Link

@@ -27,6 +27,7 @@ export const NAV_LINKS: { label: string; href: string }[] = [
   { label: "RiGhtについて", href: "/about" },
   { label: "不動産事業", href: "/service/real-estate" },
   { label: "通信事業", href: "/service/telecom" },
+  { label: "不動産豆知識", href: "/blog" },
   { label: "会社概要", href: "/company" },
 ];
 
@@ -34,6 +35,7 @@ export const FOOTER_LINKS: { label: string; href: string }[] = [
   { label: "会社概要", href: "/company" },
   { label: "不動産事業", href: "/service/real-estate" },
   { label: "通信事業", href: "/service/telecom" },
+  { label: "不動産豆知識", href: "/blog" },
   { label: "お問い合わせ", href: "/contact" },
   { label: "プライバシーポリシー", href: "/privacy" },
 ];
