@@ -5,6 +5,7 @@ import { RealEstateShowcase } from "@/components/top/RealEstateShowcase";
 import { BrandMessage } from "@/components/top/BrandMessage";
 import { TelecomShowcase } from "@/components/top/TelecomShowcase";
 import { FinalCta } from "@/components/top/FinalCta";
+import { BlogTeaser } from "@/components/blog/BlogTeaser";
 import { Footer } from "@/components/top/Footer";
 import { generatePageMetadata, DEFAULT_DESCRIPTION, DEFAULT_TITLE } from "@/lib/metadata";
 import {
@@ -56,6 +57,7 @@ export default function TopPage() {
         <RealEstateShowcase />
         <BrandMessage />
         <TelecomShowcase />
+        <BlogTeaser />
         <FinalCta />
       </main>
       <Footer />
