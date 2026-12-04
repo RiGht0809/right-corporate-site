@@ -1,9 +1,12 @@
+import { CityCta, CityHero, CityShell, cityPagesLaunched } from "@/components/city/CityPages";
 // src/app/about/page.tsx
 import { PageShell } from "@/components/shared/PageShell";
 import { PageIntro } from "@/components/shared/PageIntro";
 import { PageCta } from "@/components/shared/PageCta";
 import { Container } from "@/components/ui/Container";
 import { generatePageMetadata } from "@/lib/metadata";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = generatePageMetadata({
   title: "RiGhtについて",
@@ -28,6 +31,44 @@ const VALUES = [
 ];
 
 export default function AboutPage() {
+  if (cityPagesLaunched()) {
+    return (
+      <CityShell page="about">
+        <CityHero
+          label="RiGhtについて"
+          title={<>お客様の右腕になり、<br />権利を正しく守る。</>}
+          lead="RiGht（ライト）は、あま市・名古屋市で家や土地の売買をお手伝いする不動産仲介会社です。社名には「右」「権利」「正しい」という三つの意味を重ねました。"
+          illustration="consultation"
+        />
+        <section className="city-content city-split" aria-labelledby="city-about-approach">
+          <h2 className="city-subtitle" id="city-about-approach">不動産の相談で、<br />私たちが大切にすること。</h2>
+          <div className="city-prose">
+            <p>「実家を売ったら、いくらになりますか」。そう聞かれたときには、査定額とあわせて、費用を引くと手元にいくら残りそうかをお伝えします。手放すか迷っている方とは、家を残す場合の手入れや費用も一緒に考えます。</p>
+            <p>家を買うときも、日当たりや間取りの良さと同じように、先々の修繕や契約で気をつけたい点まで率直にお話しします。お客様が「うちはこうしよう」と納得して決められることを大切にしています。</p>
+          </div>
+        </section>
+        <section className="city-band" aria-labelledby="city-about-values">
+          <div className="city-content city-split">
+            <h2 className="city-subtitle" id="city-about-values">RiGhtの仲介方針</h2>
+            <ul className="city-values">
+              {VALUES.map((value) => (
+                <li key={value.title}><h3>{value.title}</h3><p className="city-prose">{value.body}</p></li>
+              ))}
+            </ul>
+          </div>
+        </section>
+        <section className="city-content city-split" aria-labelledby="city-about-rds">
+          <h2 className="city-subtitle" id="city-about-rds">意思決定を支える取り組み</h2>
+          <div className="city-prose">
+            <p>現在RiGhtでは、AIと行動経済学を活用した意思決定支援サービス「RDS（RiGht Decision Scan）」を開発しています。テクノロジーと人の力を組み合わせ、より多くの方が納得して判断できる社会を目指しています。</p>
+            <a className="city-inline-link" href="/company">会社概要・所在地を見る <span aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+        <CityCta />
+      </CityShell>
+    );
+  }
+
   return (
     <PageShell>
       <PageIntro

@@ -25,17 +25,18 @@
 <header class="mast">
   <a class="brand" href="#top" aria-label="RiGht トップ"><span class="logo-lockup" aria-hidden="true"></span></a>
   <span class="mast-note">不動産仲介 <span aria-hidden="true">/</span> あま市・名古屋市</span>
-  <nav aria-label="ページ内">
-    <a href="#guide">相談の入口</a>
-    <a href="#journal">コラム</a>
+  <nav aria-label="メインナビゲーション">
+    <a href="#guide">相談テーマ</a>
+    <a href="/about">会社紹介</a>
+    <a href="/blog">コラム</a>
   </nav>
-  <a class="mast-contact" href="#contact">相談する <span aria-hidden="true">↗</span></a>
+  <a class="mast-contact" href="/contact">お問い合わせ <span aria-hidden="true">↗</span></a>
 </header>
 <main id="main">
 <section class="hero" id="top" aria-labelledby="hero-title">
   <div class="hero-copy">
     <p class="edition"><strong>あま市</strong><span>・名古屋市の不動産売買</span></p>
-    <h1 id="hero-title"><span>家を売る。</span><span>家を買う。</span><span>その前に<em>。</em></span></h1>
+    <h1 id="hero-title"><span>家を<mark>売る</mark>。</span><span>家を<mark>買う</mark>。</span><span>その前に。</span></h1>
     <p class="intro"><span>あま市・名古屋市で</span><wbr><span>家を売る・買うの相談は、</span><wbr><span>RiGhtへ。</span></p>
     <a class="hero-link" href="#guide">相談の入口へ <span aria-hidden="true">↓</span></a>
   </div>
@@ -50,14 +51,14 @@
 </section>
 <section class="guide pad" id="guide" aria-labelledby="guide-title">
   <div class="section-line" id="services"><span>THE GUIDE</span><span>相談の入口</span></div>
-  <h2 id="guide-title">何から<span>、</span><br>話しましょう<span>。</span></h2>
+  <h2 id="guide-title">何から、<br>話しましょう。</h2>
   <div class="switcher">
     <div class="selectors" aria-label="相談内容">
-      <button type="button" data-index="0" aria-pressed="true"><small>01</small>売りたい<span aria-hidden="true">↗</span></button>
-      <button type="button" data-index="1" aria-pressed="false"><small>02</small>買いたい<span aria-hidden="true">↗</span></button>
-      <button type="button" data-index="2" aria-pressed="false"><small>03</small>引き継いだ<span aria-hidden="true">↗</span></button>
+      <button type="button" data-index="0" aria-pressed="true"><small>01</small>売りたい<span class="option-art art-sale" aria-hidden="true"></span></button>
+      <button type="button" data-index="1" aria-pressed="false"><small>02</small>買いたい<span class="option-art art-purchase" aria-hidden="true"></span></button>
+      <button type="button" data-index="2" aria-pressed="false"><small>03</small>引き継いだ<span class="option-art art-inheritance" aria-hidden="true"></span></button>
     </div>
-    <div class="topic" data-active="0">
+    <div class="topic" data-active="0" data-parcel="0">
       <div class="map" aria-hidden="true">
         <div class="road road-a"></div><div class="road road-b"></div><div class="road road-c"></div>
         <div class="block block-a"></div><div class="block block-b"></div><div class="block block-c"></div>
@@ -71,11 +72,25 @@
     </div>
   </div>
 </section>
+<section class="about pad" id="about" aria-labelledby="about-title">
+  <div id="greeting">
+    <p class="about-label">RiGhtの想い</p>
+    <h2 id="about-title">お客様の右腕になり、<br>権利を正しく守る。</h2>
+  </div>
+  <img class="about-art" src="/city-2027/media/illustrations/consultation.webp" alt="お客様と担当者が並び、一緒に間取り図を見ている" width="514" height="434" loading="lazy" decoding="async">
+  <div class="about-copy">
+    <p>RiGht（ライト）は、あま市・名古屋市で家や土地の売買をお手伝いする不動産仲介会社です。社名には「右」「権利」「正しい」という三つの意味を重ねました。</p>
+    <p>「実家を売ったら、いくらになりますか」。そう聞かれたときには、査定額とあわせて、費用を引くと手元にいくら残りそうかをお伝えします。手放すか迷っている方とは、家を残す場合の手入れや費用も一緒に考えます。</p>
+    <p>家を買うときも、日当たりや間取りの良さと同じように、先々の修繕や契約で気をつけたい点まで率直にお話しします。お客様が「うちはこうしよう」と納得して決められることを大切にしています。お引き渡しから何年たっても、住まいのことで迷ったときに「RiGhtに聞いてみよう」と思い出していただけたらうれしいです。</p>
+    <a class="about-link" href="/about">RiGhtの仲介方針を詳しく見る</a>
+  </div>
+</section>
 <section class="journal pad" id="journal" aria-labelledby="journal-title">
   <div class="section-line"><span>JOURNAL</span><span>不動産コラム</span></div>
   <div class="journal-content">
-    <h2 id="journal-title">家のこと<span>、</span><br>街のこと<span>。</span></h2>
-    <div>
+    <h2 id="journal-title">家のこと、<br>街のこと。</h2>
+    <div class="journal-details">
+      <img class="journal-art" src="/city-2027/media/illustrations/sketchbook.webp" alt="" width="486" height="403" loading="lazy" decoding="async">
       <p>家を見に行く前に、何を決めておく？<br>売却の査定では、どこを見る？<br>不動産の身近な疑問を、ひとつずつ。</p>
       <a class="arrow-link" href="/blog">不動産コラムへ <span aria-hidden="true">↗</span></a>
     </div>
@@ -85,8 +100,13 @@
   <div class="section-line"><span>CONTACT</span><span>お問い合わせ</span></div>
   <div class="contact-content">
     <h2 id="contact-title">まずは<span>、</span><br>聞かせてください<span>。</span></h2>
-    <div><p>まだ売るか決めていない。<br>そんな段階からご相談いただけます。</p>
-    <a class="arrow-link" href="/contact">相談フォームへ <span aria-hidden="true">↗</span></a></div>
+    <div class="contact-details">
+      <div class="contact-note">
+        <p>まだ売るか決めていない。<br>そんな段階からご相談いただけます。</p>
+        <img class="contact-art" src="/city-2027/media/illustrations/conversation.webp" alt="" width="466" height="357" loading="lazy" decoding="async">
+      </div>
+      <a class="arrow-link" href="/contact">相談フォームへ <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </section>
 </main>

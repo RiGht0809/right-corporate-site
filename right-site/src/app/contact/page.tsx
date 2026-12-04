@@ -1,3 +1,4 @@
+import { CityHero, CityShell, cityPagesLaunched } from "@/components/city/CityPages";
 // src/app/contact/page.tsx
 import { PageShell } from "@/components/shared/PageShell";
 import { PageIntro } from "@/components/shared/PageIntro";
@@ -8,9 +9,12 @@ import {
   BUSINESS_HOURS,
   CLOSED_DAY,
   CLOSED_DAY_NOTE,
+  GOOGLE_FORM_EMBED_URL,
   PHONE_NUMBER_DISPLAY,
   PHONE_NUMBER_TEL,
 } from "@/lib/constants";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = generatePageMetadata({
   title: "無料相談・査定のお問い合わせ",
@@ -20,6 +24,33 @@ export const metadata = generatePageMetadata({
 });
 
 export default function ContactPage() {
+  if (cityPagesLaunched()) {
+    return (
+      <CityShell page="contact">
+        <CityHero
+          label="お問い合わせ・無料査定"
+          title={<>まずは、<br />聞かせてください。</>}
+          lead="まだ売るか決めていない。買いたい地域が決まっていない。そんな段階からご相談いただけます。不動産や通信にまつわるご質問を、フォームまたはお電話でお聞かせください。"
+          illustration="conversation"
+        />
+        <div className="city-content">
+          <section className="city-contact-details" aria-labelledby="city-contact-phone">
+            <h2 className="city-subtitle" id="city-contact-phone">お電話でのご相談</h2>
+            <div>
+              <a href={`tel:${PHONE_NUMBER_TEL}`}>{PHONE_NUMBER_DISPLAY}</a>
+              <p>受付 {BUSINESS_HOURS} ／ {CLOSED_DAY}定休<br />{CLOSED_DAY_NOTE}</p>
+            </div>
+          </section>
+          <section className="city-form" id="form" aria-labelledby="city-contact-form">
+            <h2 className="city-subtitle" id="city-contact-form">相談フォーム</h2>
+            <a className="city-inline-link" href={GOOGLE_FORM_EMBED_URL.split("?")[0]} target="_blank" rel="noopener noreferrer">フォームを別のタブで開く <span aria-hidden="true">↗</span></a>
+            <ContactFormEmbed />
+          </section>
+        </div>
+      </CityShell>
+    );
+  }
+
   return (
     <PageShell>
       <PageIntro

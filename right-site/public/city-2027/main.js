@@ -19,9 +19,15 @@ const topicTitle = document.querySelector("#topic-title");
 const description = document.querySelector("#topic-description");
 const digit = document.querySelector("#digit");
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let hoveredOption = null;
+
+function highlightParcel(option) {
+  topic.dataset.parcel = option?.dataset.index ?? topic.dataset.active;
+}
 
 function selectTopic(button) {
   const { index } = button.dataset;
+  highlightParcel(button);
   if (topic.dataset.active === index) return;
 
   buttons.forEach((option) => option.setAttribute("aria-pressed", String(option === button)));
@@ -39,4 +45,20 @@ function selectTopic(button) {
   }
 }
 
-buttons.forEach((button) => button.addEventListener("click", () => selectTopic(button)));
+buttons.forEach((button) => {
+  button.addEventListener("click", () => selectTopic(button));
+  button.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "touch") return;
+    hoveredOption = button;
+    highlightParcel(button);
+  });
+  button.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "touch") return;
+    hoveredOption = null;
+    highlightParcel(buttons.find((option) => option.matches(":focus-visible")));
+  });
+  button.addEventListener("focus", () => {
+    if (button.matches(":focus-visible")) highlightParcel(button);
+  });
+  button.addEventListener("blur", () => highlightParcel(hoveredOption));
+});
