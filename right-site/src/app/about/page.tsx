@@ -1,5 +1,5 @@
-import { CityCta, CityHero, CityShell, cityPagesLaunched } from "@/components/city/CityPages";
-// src/app/about/page.tsx
+import { CityCta, CityShell, cityPagesLaunched } from "@/components/city/CityPages";
+import "@/components/city/brokerage-inserts.css";
 import { PageShell } from "@/components/shared/PageShell";
 import { PageIntro } from "@/components/shared/PageIntro";
 import { PageCta } from "@/components/shared/PageCta";
@@ -34,12 +34,26 @@ export default function AboutPage() {
   if (cityPagesLaunched()) {
     return (
       <CityShell page="about">
-        <CityHero
-          label="RiGhtについて"
-          title={<>お客様の右腕になり、<br />権利を正しく守る。</>}
-          lead="RiGht（ライト）は、あま市・名古屋市で家や土地の売買をお手伝いする不動産仲介会社です。社名には「右」「権利」「正しい」という三つの意味を重ねました。"
-          illustration="consultation"
-        />
+        <header className="city-about-opening">
+          <div className="city-about-opening-copy">
+            <div>
+              <p className="city-section-label">RiGhtについて</p>
+              <h1>お客様の右腕になり、<br />権利を正しく守る。</h1>
+            </div>
+            <p className="city-about-introduction">RiGht（ライト）は、あま市・名古屋市で家や土地の売買をお手伝いする不動産仲介会社です。社名には「右」「権利」「正しい」という三つの意味を重ねました。</p>
+          </div>
+          <figure className="city-boundary-visit">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/city-2027/media/illustrations/boundary-visit.webp"
+              width={1983}
+              height={793}
+              alt="住宅地の現地で、仲介担当者がお客様と一緒に土地の境界標を指さして確認する場面"
+              decoding="async"
+              fetchPriority="high"
+            />
+          </figure>
+        </header>
         <section className="city-content city-split" aria-labelledby="city-about-approach">
           <h2 className="city-subtitle" id="city-about-approach">不動産の相談で、<br />私たちが大切にすること。</h2>
           <div className="city-prose">

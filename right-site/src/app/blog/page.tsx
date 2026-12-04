@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CityCta, CityHero, CityShell, cityPagesLaunched } from "@/components/city/CityPages";
+import { ArticleHeadpiece, CategoryIllustration } from "@/components/city/ArticleIllustration";
 import "@/components/city/blog.css";
 import { PageShell } from "@/components/shared/PageShell";
 import { PageIntro } from "@/components/shared/PageIntro";
@@ -60,6 +61,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
             {visiblePosts.map((post) => (
               <li key={post.id} className="border-b border-[#25242114]">
                 <Link href={`/blog/${encodeURIComponent(post.slug)}`} className="group block py-8 md:py-10">
+                  {city && <ArticleHeadpiece post={post} />}
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#68645D]">
                     <time dateTime={post.publishedAt}>{dateLabel(post.publishedAt)}</time>
                     <span className="text-[#765F43]">{post.category}</span>
@@ -75,6 +77,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
           </ul>
         ) : (
           <div className="city-blog-empty mx-auto max-w-2xl py-16 text-center md:py-24">
+            {city && <CategoryIllustration category={selected} />}
             <h2 className="font-display text-lg leading-[1.8] text-[#252421]">
               {selected ? `${selected}の公開記事はありません。` : "公開中の記事はありません。"}
             </h2>
@@ -93,7 +96,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
   if (city) {
     return (
       <CityShell page="blog">
-        <CityHero label="不動産コラム" title={<>家のこと、<br />街のこと。</>} lead={lead} illustration="sketchbook" />
+        <CityHero label="不動産コラム" title={<>家のこと、<br />街のこと。</>} lead={lead} />
         {listing}
         <CityCta text={cta} />
       </CityShell>

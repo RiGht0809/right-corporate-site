@@ -1,0 +1,59 @@
+.city-about-opening-copy {
+  width: min(calc(100% - 2 * var(--city-gutter)), 1280px);
+  margin-inline: auto;
+  padding-block: clamp(38px, 5vw, 78px) clamp(28px, 4vw, 62px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr);
+  align-items: end;
+  gap: clamp(24px, 5vw, 80px);
+}
+.city-about-opening h1 {
+  font-size: clamp(2.1rem, 4.55vw, 4.75rem);
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: -.07em;
+}
+.city-about-introduction {
+  max-width: 36em;
+  font-size: clamp(.95rem, 1.2vw, 1.12rem);
+  line-height: 1.95;
+}
+.city-boundary-visit {
+  max-width: 1600px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.city-boundary-visit img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.city-page[data-page="contact"] .city-contact-details {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.city-door-divider {
+  --door-width: 78px;
+  display: grid;
+  grid-template-columns: minmax(0, .75fr) var(--door-width) minmax(0, 1.6fr);
+  align-items: end;
+  margin: clamp(18px, 3vw, 42px) 0 clamp(30px, 4.5vw, 60px);
+  color: var(--city-ink);
+}
+.city-door-divider svg {
+  display: block;
+  width: var(--door-width);
+  height: auto;
+}
+.city-door-divider::before,
+.city-door-divider::after {
+  content: "";
+  border-top: 1px solid currentColor;
+  margin-bottom: calc(var(--door-width) * 4 / 78 - .5px);
+}
+@media (max-width: 720px) {
+  .city-about-opening-copy { grid-template-columns: 1fr; gap: 16px; }
+  .city-about-opening h1 { font-size: clamp(1.65rem, 7.9vw, 3.1rem); }
+  .city-door-divider { --door-width: 60px; }
+}

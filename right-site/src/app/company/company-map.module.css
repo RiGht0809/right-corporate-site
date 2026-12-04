@@ -1,0 +1,71 @@
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 20px;
+  margin-bottom: 24px;
+}
+
+.table > div {
+  grid-template-columns: minmax(9em, .42fr) minmax(0, 1.58fr);
+}
+
+.office {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, .95fr);
+  align-items: start;
+  gap: 12px 24px;
+}
+
+.map {
+  min-width: 0;
+  width: min(100%, 340px);
+  justify-self: end;
+  margin: 0;
+}
+
+.map img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid rgb(23 22 45 / 30%);
+}
+
+.mapCaption {
+  margin-top: 8px;
+  font-size: .88rem;
+  font-weight: 700;
+}
+
+.wardKey {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  font-size: .82rem;
+}
+
+.wardKey::before {
+  content: "";
+  width: .8em;
+  height: .8em;
+  flex: none;
+  border: 1px solid currentColor;
+  background: var(--city-yellow);
+}
+
+.source {
+  margin-top: 7px;
+  font-size: .75rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+  .table > div { grid-template-columns: minmax(7em, .4fr) minmax(0, 1.6fr); }
+  .office { grid-template-columns: 1fr; }
+  .map { justify-self: start; }
+}
+
+@media (max-width: 480px) {
+  .table > div { grid-template-columns: 1fr; }
+}

@@ -1,6 +1,8 @@
 import { CityCta, CityHero, CityShell, cityPagesLaunched } from "@/components/city/CityPages";
 // src/app/company/page.tsx
 import type { ReactNode } from "react";
+import { CompanyAreaMap } from "./CompanyAreaMap";
+import styles from "./company-map.module.css";
 import { PageShell } from "@/components/shared/PageShell";
 import { PageIntro } from "@/components/shared/PageIntro";
 import { Container } from "@/components/ui/Container";
@@ -66,15 +68,26 @@ export default function CompanyPage() {
           label="株式会社RiGht"
           title="会社概要"
           lead="名古屋市西区に事務所を構え、あま市・名古屋市を中心に住まいと土地のご相談を承っています。"
-          illustration="consultation"
         />
-        <section className="city-content city-split" aria-labelledby="city-company-details">
-          <div>
+        <section className="city-content" aria-labelledby="city-company-details">
+          <div className={styles.heading}>
             <h2 className="city-subtitle" id="city-company-details">会社情報</h2>
             <a className="city-inline-link" href="/about">RiGhtの仲介方針を見る <span aria-hidden="true">↗</span></a>
           </div>
-          <dl className="city-company-table">
-            {ROWS.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
+          <dl className={`city-company-table ${styles.table}`}>
+            {ROWS.map((row) => (
+              <div key={row.label}>
+                <dt>{row.label}</dt>
+                {row.label === "所在地" ? (
+                  <dd className={styles.office}>
+                    <div>{row.value}</div>
+                    <CompanyAreaMap />
+                  </dd>
+                ) : (
+                  <dd>{row.value}</dd>
+                )}
+              </div>
+            ))}
           </dl>
         </section>
         <CityCta />

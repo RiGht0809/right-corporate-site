@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CityCta, CityHero, CityShell, cityPagesLaunched } from "@/components/city/CityPages";
+import { IllustratedArticleBody } from "@/components/city/ArticleIllustration";
 import "@/components/city/blog.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -105,14 +106,14 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     return (
       <CityShell page="blog">
         <article className="city-blog-article">
-          <CityHero label="不動産コラム" title={post.title} lead={post.excerpt} illustration="sketchbook" compact />
+          <CityHero label="不動産コラム" title={post.title} lead={post.excerpt} compact />
           <div className="city-blog-reading">
             {breadcrumbs}
             <header className="city-blog-byline">
               {categoryLink}
               {articleDetails}
             </header>
-            <BlogArticleBody content={post.content} />
+            <IllustratedArticleBody post={post} />
             {sources}
             <div className="city-blog-return">{backLink}</div>
           </div>
