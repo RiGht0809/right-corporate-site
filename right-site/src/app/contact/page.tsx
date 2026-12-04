@@ -1,5 +1,5 @@
 import { CityHero, CityShell, cityPagesLaunched } from "@/components/city/CityPages";
-// src/app/contact/page.tsx
+import "@/components/city/brokerage-inserts.css";
 import { PageShell } from "@/components/shared/PageShell";
 import { PageIntro } from "@/components/shared/PageIntro";
 import { ContactFormEmbed } from "@/components/contact/ContactFormEmbed";
@@ -31,7 +31,6 @@ export default function ContactPage() {
           label="お問い合わせ・無料査定"
           title={<>まずは、<br />聞かせてください。</>}
           lead="まだ売るか決めていない。買いたい地域が決まっていない。そんな段階からご相談いただけます。不動産や通信にまつわるご質問を、フォームまたはお電話でお聞かせください。"
-          illustration="conversation"
         />
         <div className="city-content">
           <section className="city-contact-details" aria-labelledby="city-contact-phone">
@@ -41,6 +40,16 @@ export default function ContactPage() {
               <p>受付 {BUSINESS_HOURS} ／ {CLOSED_DAY}定休<br />{CLOSED_DAY_NOTE}</p>
             </div>
           </section>
+          <div className="city-door-divider" aria-hidden="true">
+            <svg viewBox="0 0 78 62" width="78" height="62" fill="none" focusable="false">
+              <g stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round">
+                <path d="M0 58h11m56 0h11M10 55v6m58-6v6" />
+                <path d="M12 58V4h2.5v54z" />
+                <path d="M12 4a54 54 0 0 1 54 54" strokeWidth=".8" />
+                <circle cx="12" cy="58" r="1.5" fill="currentColor" />
+              </g>
+            </svg>
+          </div>
           <section className="city-form" id="form" aria-labelledby="city-contact-form">
             <h2 className="city-subtitle" id="city-contact-form">相談フォーム</h2>
             <a className="city-inline-link" href={GOOGLE_FORM_EMBED_URL.split("?")[0]} target="_blank" rel="noopener noreferrer">フォームを別のタブで開く <span aria-hidden="true">↗</span></a>

@@ -60,30 +60,18 @@ export function CityShell({ page, children }: { page: CityPage; children: ReactN
   );
 }
 
-const illustrations = {
-  consultation: { width: 514, height: 434, alt: "相談者と担当者が並んで間取り図を見ているイラスト" },
-  sketchbook: { width: 486, height: 403, alt: "家と周辺の地図を描いたノートと鉛筆のイラスト" },
-  conversation: { width: 466, height: 357, alt: "二つのコーヒーカップと家の鍵のイラスト" },
-};
-
-export function CityHero({ label, title, lead, illustration, compact = false }: {
+export function CityHero({ label, title, lead, compact = false }: {
   label: string;
   title: ReactNode;
   lead?: ReactNode;
-  illustration: keyof typeof illustrations;
   compact?: boolean;
 }) {
-  const { width, height, alt } = illustrations[illustration];
   return (
-    <header className={`city-hero${compact ? " city-hero-compact" : ""}`}>
+    <header className={`city-hero city-hero-text${compact ? " city-hero-compact" : ""}`}>
       <div className="city-hero-inner">
-        <div className="city-hero-copy">
-          <p className="city-section-label">{label}</p>
-          <h1>{title}</h1>
-          {lead && <div className="city-hero-lead">{lead}</div>}
-        </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="city-hero-art" src={`/city-2027/media/illustrations/${illustration}.webp`} width={width} height={height} alt={alt} decoding="async" />
+        <p className="city-section-label">{label}</p>
+        <h1>{title}</h1>
+        {lead && <div className="city-hero-lead">{lead}</div>}
       </div>
     </header>
   );
