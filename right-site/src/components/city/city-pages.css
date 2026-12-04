@@ -99,3 +99,16 @@
   .city-mast nav { gap: 6px; flex-wrap: wrap; }
   .city-contact-link { gap: 2px; }
 }
+
+.city-page[data-page="about"] .city-hero h1 {
+  font-size: clamp(2rem, 4.6vw, 4.7rem);
+}
+@media (max-width: 720px) {
+  .city-page[data-page="about"] .city-hero-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label art" "title title" "lead lead";
+    row-gap: 12px;
+  }
+  .city-page[data-page="about"] .city-hero-art { width: clamp(88px, 18vw, 125px); }
+  .city-page[data-page="about"] .city-hero h1 { font-size: clamp(1.5rem, 7.5vw, 3rem); }
+}
