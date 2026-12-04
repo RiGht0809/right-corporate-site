@@ -1,3 +1,4 @@
+import { CityCta, CityHero, CityShell, cityPagesLaunched } from "@/components/city/CityPages";
 // src/app/company/page.tsx
 import type { ReactNode } from "react";
 import { PageShell } from "@/components/shared/PageShell";
@@ -14,6 +15,8 @@ import {
   PHONE_NUMBER_TEL,
   REAL_ESTATE_LICENSE,
 } from "@/lib/constants";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = generatePageMetadata({
   title: "会社概要",
@@ -56,6 +59,29 @@ const ROWS: { label: string; value: ReactNode }[] = [
 ];
 
 export default function CompanyPage() {
+  if (cityPagesLaunched()) {
+    return (
+      <CityShell page="company">
+        <CityHero
+          label="株式会社RiGht"
+          title="会社概要"
+          lead="名古屋市西区に事務所を構え、あま市・名古屋市を中心に住まいと土地のご相談を承っています。"
+          illustration="consultation"
+        />
+        <section className="city-content city-split" aria-labelledby="city-company-details">
+          <div>
+            <h2 className="city-subtitle" id="city-company-details">会社情報</h2>
+            <a className="city-inline-link" href="/about">RiGhtの仲介方針を見る <span aria-hidden="true">↗</span></a>
+          </div>
+          <dl className="city-company-table">
+            {ROWS.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
+          </dl>
+        </section>
+        <CityCta />
+      </CityShell>
+    );
+  }
+
   return (
     <PageShell>
       <PageIntro title="会社概要" />
