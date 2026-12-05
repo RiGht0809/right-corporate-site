@@ -17,21 +17,17 @@ function FieldLabel({ text, optional = false }: { text: string; optional?: boole
   return <span className={styles.label}>{text}<small>{optional ? "任意" : "必須"}</small></span>;
 }
 
-function ContactDetails({ method }: { method: ReplyMethod }) {
+function ContactDetails() {
   return (
     <div className={styles.details}>
-      {method !== "email" && (
-        <label>
-          <FieldLabel text="電話番号" optional={method === "line"} />
-          <input name="phone" type="tel" autoComplete="tel" maxLength={30} required={method === "phone"} placeholder="例）090-1234-5678" />
-        </label>
-      )}
-      {method !== "phone" && (
-        <label>
-          <FieldLabel text="メールアドレス" optional={method === "line"} />
-          <input name="email" type="email" autoComplete="email" maxLength={254} required={method === "email"} placeholder="例）name@example.com" />
-        </label>
-      )}
+      <label>
+        <FieldLabel text="電話番号" />
+        <input name="phone" type="tel" autoComplete="tel" maxLength={30} required placeholder="例）090-1234-5678" />
+      </label>
+      <label>
+        <FieldLabel text="メールアドレス" />
+        <input name="email" type="email" autoComplete="email" maxLength={254} required placeholder="例）name@example.com" />
+      </label>
     </div>
   );
 }
@@ -164,7 +160,7 @@ function PreferenceForm({ intake, finish }: { intake: Intake; finish: (result: C
     const data = new FormData(form);
     const phone = String(data.get("phone") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
-    if (phone && !/^\+?[0-9]{7,15}$/.test(phone.normalize("NFKC").replace(/[\s()‐‑‒–—−ー-]/g, ""))) {
+    if (!/^\+?[0-9]{7,15}$/.test(phone.normalize("NFKC").replace(/[\s()‐‑‒–—−ー-]/g, ""))) {
       setError("電話番号は市外局番または携帯番号の先頭から、7〜15桁の数字でご入力ください。");
       form.querySelector<HTMLInputElement>('[name="phone"]')?.focus();
       return;
@@ -193,7 +189,7 @@ function PreferenceForm({ intake, finish }: { intake: Intake; finish: (result: C
     <section className={styles.confirmation} aria-labelledby="contact-received">
       <h2 id="contact-received" tabIndex={-1} ref={title}>ご相談を受け付けました。</h2>
       <ReceiptNumber receipt={intake.receipt} />
-      <p>続いて、RiGhtからのお返事を受け取る方法を登録してください。</p>
+      <p>ご希望の連絡方法を選び、電話番号とメールアドレスの両方をご入力ください。</p>
       <form onSubmit={save} action="/api/contact/preference" method="post">
         <fieldset disabled={saving || unavailable} className={styles.fields}>
           <legend className={styles.heading}>ご希望の連絡方法</legend>
@@ -205,8 +201,8 @@ function PreferenceForm({ intake, finish }: { intake: Intake; finish: (result: C
               </label>
             ))}
           </div>
-          {method === "line" && <p className={styles.hint}>登録後、RiGht公式LINEで受付番号をお送りください。LINEがつながらない場合の連絡先も任意でご記入いただけます。</p>}
-          <ContactDetails method={method} />
+          {method === "line" && <p className={styles.hint}>登録後、RiGht公式LINEで受付番号をお送りください。</p>}
+          <ContactDetails />
         </fieldset>
         {error && <p role="alert" className={styles.error}>{error}</p>}
         {unavailable ? <p><a className={styles.restart} href={`tel:${PHONE_NUMBER_TEL}`}>{PHONE_NUMBER_DISPLAY}</a>　<a className={styles.restart} href={officialChat + "/?" + encodeURIComponent("相談受付 " + intake.receipt)} target="_blank" rel="noopener noreferrer">RiGht公式LINE</a></p> :
