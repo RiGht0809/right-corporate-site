@@ -13,7 +13,10 @@ export function GoogleBlogCallback() {
     void (async () => {
       try {
         const { session, destination } = await completeGoogleBlogLogin();
-        await callBlogRpc("get_blog_line_status", {}, session.accessToken);
+        // The contact inbox checks its own independent staff allowlist on every read.
+        if (!destination.startsWith("/admin/inquiries")) {
+          await callBlogRpc("get_blog_line_status", {}, session.accessToken);
+        }
         if (!storeBlogSession(session)) {
           throw new BlogAuthError("このブラウザーではログイン情報を保存できません。SafariまたはChromeで確認リンクを開き直してください。");
         }
@@ -22,7 +25,7 @@ export function GoogleBlogCallback() {
         setError(failure instanceof BlogAuthError ? failure.message
           : failure instanceof BlogStorageError && failure.status === 403
             ? "このGoogleアカウントにはブログ管理権限がありません。登録済みのアカウントを選んでください。"
-            : "Googleログインを完了できませんでした。LINEの確認リンクからやり直してください。");
+            : "Googleログインを完了できませんでした。元の管理画面からやり直してください。");
       }
     })();
   }, []);

@@ -20,6 +20,7 @@ function setup(review?: (input: ReviewRequest) => Promise<WorkflowReviewResult>)
   const calls: ReviewRequest[] = []; const replies: unknown[] = []; let paired = 0, single = 0;
   const store: BlogWorkflowStore = {
     getOwner: async () => OWNER,
+    bindContactGroup: async () => "ignored",
     pairOwner: async () => { paired++; return { paired: true }; },
     singleNotifiedDraft: async () => { single++; return null; },
     review: async (input) => { calls.push(input); return review ? review(input) : { outcome: input.action === "approve" ? "approved" : input.action === "reject" ? "rejected" : "revision_requested", status: input.action === "approve" ? "published" : input.action === "reject" ? "rejected" : "pending_review", draftId: input.id, revision: input.revision }; },
@@ -127,4 +128,37 @@ test("a registration code is the only pre-owner write path and normal messages c
   assert.equal(s.counts().paired, 0);
   await handler(signedRequest([{ type: "message", webhookEventId: "pair", timestamp: Date.now(), source: { type: "user", userId: OWNER }, message: { type: "text", text: "登録 ABCDEF123456" } }]));
   assert.equal(s.counts().paired, 1);
+});
+
+test("a signed group-only contact command binds once and group conversations do not enter blog review", async () => {
+  const s = setup();
+  const groupId = "C" + "3".repeat(32);
+  let paired = false;
+  const binding: string[][] = [];
+  s.store.bindContactGroup = async (...args) => {
+    binding.push(args);
+    if (args[2] !== OWNER) return "ignored";
+    if (paired) return "duplicate";
+    paired = true;
+    return "paired";
+  };
+  const handler = createLineWebhookHandler(config, () => s.store, s.fetcher);
+  const message = (type: string, userId: string, text: string) => ({
+    type: "message", source: { type, userId, groupId }, message: { type: "text", text },
+    webhookEventId: "test-pair", timestamp: Date.now(), replyToken: "local-reply",
+  });
+  const valid = message("group", OWNER, "問い合わせ通知　ａｂｃｄｅｆ１２３４５６");
+  await handler(signedRequest([valid], "unverified"));
+  await handler(signedRequest([message("group", OWNER, "通常の会話"), message("room", OWNER, "問い合わせ通知 ABCDEF123456")]));
+  assert.equal(binding.length, 0);
+  await handler(signedRequest([message("group", OTHER, "問い合わせ通知 ABCDEF123456")]));
+  assert.equal(s.replies.length, 0);
+  await handler(signedRequest([valid]));
+  await handler(signedRequest([valid]));
+  assert.deepEqual(binding.at(-1), ["ABCDEF123456",groupId,OWNER,"line:test-pair"]);
+  assert.equal(s.replies.length, 1);
+  assert.equal(s.calls.length, 0);
+  assert.equal(s.counts().paired, 0);
+  await handler(signedRequest([message("user", OWNER, "問い合わせ通知 ABCDEF123456")]));
+  assert.equal(binding.length, 3);
 });

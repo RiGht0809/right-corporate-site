@@ -2,14 +2,13 @@ import { CityHero, CityShell, cityPagesLaunched } from "@/components/city/CityPa
 import "@/components/city/brokerage-inserts.css";
 import { PageShell } from "@/components/shared/PageShell";
 import { PageIntro } from "@/components/shared/PageIntro";
-import { ContactFormEmbed } from "@/components/contact/ContactFormEmbed";
+import { ContactForm } from "@/components/contact/ContactForm";
 import { Container } from "@/components/ui/Container";
 import { generatePageMetadata } from "@/lib/metadata";
 import {
   BUSINESS_HOURS,
   CLOSED_DAY,
   CLOSED_DAY_NOTE,
-  GOOGLE_FORM_EMBED_URL,
   PHONE_NUMBER_DISPLAY,
   PHONE_NUMBER_TEL,
 } from "@/lib/constants";
@@ -30,7 +29,7 @@ export default function ContactPage() {
         <CityHero
           label="お問い合わせ・無料査定"
           title={<>まずは、<br />聞かせてください。</>}
-          lead="まだ売るか決めていない。買いたい地域が決まっていない。そんな段階からご相談いただけます。不動産や通信にまつわるご質問を、フォームまたはお電話でお聞かせください。"
+          lead="まだ売るか決めていない。買いたい地域が決まっていない。そんな段階からご相談いただけます。こちらから状況をお聞かせください。お返事はLINE・電話・メールからお選びいただけます。"
         />
         <div className="city-content">
           <section className="city-contact-details" aria-labelledby="city-contact-phone">
@@ -52,8 +51,7 @@ export default function ContactPage() {
           </div>
           <section className="city-form" id="form" aria-labelledby="city-contact-form">
             <h2 className="city-subtitle" id="city-contact-form">相談フォーム</h2>
-            <a className="city-inline-link" href={GOOGLE_FORM_EMBED_URL.split("?")[0]} target="_blank" rel="noopener noreferrer">フォームを別のタブで開く <span aria-hidden="true">↗</span></a>
-            <ContactFormEmbed />
+            <ContactForm />
           </section>
         </div>
       </CityShell>
@@ -64,13 +62,13 @@ export default function ContactPage() {
     <PageShell>
       <PageIntro
         title="無料相談・査定"
-        lead="不動産のこと、通信のこと、まだ漠然としたお悩みでも構いません。下記フォームより、現在の状況をお聞かせください。"
+        lead="不動産のこと、通信のこと、まだ漠然としたお悩みでも構いません。お返事はLINE・電話・メールからお選びいただけます。"
       />
 
-      <section className="pb-20 md:pb-28">
+      <section id="form" className="pb-20 md:pb-28">
         <Container>
           <div className="mx-auto max-w-2xl">
-            <ContactFormEmbed />
+            <ContactForm />
 
             <div className="mt-12 border-t border-[#25242114] pt-8 text-sm leading-[1.9] text-[#68645D]">
               <p>お電話でのご相談も承っております。</p>

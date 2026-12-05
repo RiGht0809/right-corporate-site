@@ -4,6 +4,8 @@ import type { BlogReviewTarget } from "./types";
 const SESSION_KEY = "right.blog.session.v1";
 const GOOGLE_FLOW_KEY = "right.blog.google.v1";
 const BLOG_ADMIN_PATH = "/admin/blog";
+const INQUIRIES_PATH = "/admin/inquiries";
+type AdminLoginTarget = BlogReviewTarget | { page: "inquiries"; receipt: string | null } | null;
 const GOOGLE_CALLBACK_PATH = "/admin/blog/auth/callback";
 const GOOGLE_FLOW_TTL = 15 * 60_000;
 
@@ -76,8 +78,12 @@ export async function signInBlog(email: string, password: string): Promise<BlogA
   return parseSession(await authRequest("token?grant_type=password", { email: email.trim(), password }));
 }
 
-function blogDestination(target: BlogReviewTarget | null): string {
+function adminDestination(target: AdminLoginTarget): string {
   if (!target) return BLOG_ADMIN_PATH;
+  if ("page" in target) {
+    return target.receipt && /^RGT-[A-F0-9]{16}$/.test(target.receipt)
+      ? `${INQUIRIES_PATH}?receipt=${encodeURIComponent(target.receipt)}` : INQUIRIES_PATH;
+  }
   const params = new URLSearchParams({
     draftId: target.draftId, revision: String(target.revision), hash: target.hash,
   });
@@ -85,7 +91,7 @@ function blogDestination(target: BlogReviewTarget | null): string {
 }
 
 /** Keep the review link and PKCE verifier in the initiating tab. */
-export async function startGoogleBlogLogin(target: BlogReviewTarget | null): Promise<void> {
+export async function startGoogleBlogLogin(target: AdminLoginTarget): Promise<void> {
   const config = getBlogPublicConfig();
   if (!config) throw new BlogAuthError("ブログの接続設定がまだ完了していません。", 503);
   const verifier = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -111,15 +117,15 @@ export async function completeGoogleBlogLogin(): Promise<{ session: BlogAuthSess
   const raw = window.sessionStorage.getItem(GOOGLE_FLOW_KEY);
   window.sessionStorage.removeItem(GOOGLE_FLOW_KEY);
   if (!code || params.getAll("code").length !== 1 || !raw || params.has("error")) {
-    throw new BlogAuthError("Googleログインを完了できませんでした。同じブラウザーでLINEの確認リンクを開き直してください。");
+    throw new BlogAuthError("Googleログインを完了できませんでした。同じブラウザーで管理画面を開き直してください。");
   }
-  const flow = JSON.parse(raw) as { verifier?: string; target?: BlogReviewTarget | null; startedAt?: number };
+  const flow = JSON.parse(raw) as { verifier?: string; target?: AdminLoginTarget; startedAt?: number };
   if (!flow.verifier || !/^[0-9a-f]{64}$/.test(flow.verifier) || typeof flow.startedAt !== "number"
     || !Number.isFinite(flow.startedAt) || flow.startedAt > Date.now() || Date.now() - flow.startedAt > GOOGLE_FLOW_TTL) {
-    throw new BlogAuthError("Googleログインの有効期限が切れました。LINEの確認リンクからやり直してください。");
+    throw new BlogAuthError("Googleログインの有効期限が切れました。管理画面からやり直してください。");
   }
   const session = parseSession(await authRequest("token?grant_type=pkce", { auth_code: code, code_verifier: flow.verifier }));
-  return { session, destination: blogDestination(flow.target ?? null) };
+  return { session, destination: adminDestination(flow.target ?? null) };
 }
 
 export async function refreshBlogSession(session: BlogAuthSession): Promise<BlogAuthSession> {
