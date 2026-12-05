@@ -1,3 +1,4 @@
+-- Apply contact-inquiries.sql and contact-required-reply-details.sql first.
 -- Run the whole file in one privileged session. All fixtures roll back.
 -- The sender polls committed outbox records. Refuse to run with an inline
 -- external trigger that might publish a transaction-local fixture.
@@ -28,7 +29,7 @@ grant select, update on contact_fixture to anon, authenticated;
 
 set local role anon;
 do $$
-declare p jsonb; r text; pref jsonb; alias_mail text; additional jsonb; additional_r text; invalid_email text;
+declare p jsonb; r text; pref jsonb; alias_mail text; additional jsonb; additional_r text; invalid_email text; reply_method text; missing_field text;
 begin
   select payload into strict p from contact_fixture;
   r := public.submit_contact_inquiry(p)->>'receipt';
@@ -45,12 +46,22 @@ begin
   begin perform public.submit_contact_inquiry(p || '{"website":"bot"}'); raise exception 'Honeypot accepted';
   exception when sqlstate '22023' then null; end;
   alias_mail := lower(r) || '@example.invalid';
-  pref := jsonb_build_object('receipt',r,'contactToken',p->>'contactToken','method','email','email',alias_mail);
+  pref := jsonb_build_object('receipt',r,'contactToken',p->>'contactToken','method','email','phone','090-1234-5678','email',alias_mail);
   begin perform public.set_contact_preference(pref || jsonb_build_object('contactToken',repeat('0',64)));
     raise exception 'Preference changed with unrelated capability';
   exception when sqlstate 'PT404' then null; end;
-  begin perform public.set_contact_preference(pref || '{"email":""}'); raise exception 'Missing email accepted';
-  exception when sqlstate '22023' then null; end;
+  foreach reply_method in array array['line','phone','email'] loop
+    foreach missing_field in array array['phone','email'] loop
+      begin
+        perform public.set_contact_preference((pref - missing_field) || jsonb_build_object('method',reply_method));
+        raise exception 'Missing % accepted for %', missing_field, reply_method;
+      exception when sqlstate '22023' then null; end;
+      begin
+        perform public.set_contact_preference(pref || jsonb_build_object('method',reply_method,missing_field,'   '));
+        raise exception 'Blank % accepted for %', missing_field, reply_method;
+      exception when sqlstate '22023' then null; end;
+    end loop;
+  end loop;
   foreach invalid_email in array array['a,b@example.com','a;b@example.com','a..b@example.com',
       'Name <me@example.com>','a@example.com,copy@example.com','a@-site.example',
       'a@example..invalid','a@site-.example', 'a@example.com' || chr(10), repeat('a',65) || '@example.invalid'] loop
@@ -68,9 +79,9 @@ begin
   begin perform public.set_contact_preference(pref || jsonb_build_object('receipt',additional_r,'method','phone','phone','a'));
     raise exception 'Invalid phone accepted'; exception when sqlstate '22023' then null; end;
   perform public.set_contact_preference(jsonb_build_object('receipt',additional_r,'contactToken',p->>'contactToken',
-    'method','phone','phone','０９０－１２３４－５６７８'));
+    'method','phone','phone','０９０－１２３４－５６７８','email',alias_mail));
   additional_r := public.submit_contact_inquiry(p || jsonb_build_object('requestId',gen_random_uuid()))->>'receipt';
-  perform public.set_contact_preference(jsonb_build_object('receipt',additional_r,'contactToken',p->>'contactToken','method','line'));
+  perform public.set_contact_preference(jsonb_build_object('receipt',additional_r,'contactToken',p->>'contactToken','method','line','phone','090-1234-5678','email',alias_mail));
 end $$;
 reset role;
 do $$
@@ -100,6 +111,7 @@ begin
   perform set_config('request.jwt.claim.sub',owner_id::text,true);
   detail := public.get_contact_inquiry(r);
   if detail->>'name' is distinct from '動作確認' or detail->>'method' is distinct from 'email'
+    or detail->>'phone' is distinct from '090-1234-5678' or detail->>'email' is distinct from lower(r) || '@example.invalid'
     or detail ?| array['token','token_hash','contactToken','requestId','source_bucket'] then
     raise exception 'Staff detail failed';
   end if;
@@ -107,4 +119,27 @@ begin
     where item ?| array['name','email','phone','message','address']) then raise exception 'List shows contact details'; end if;
 end $$;
 reset role;
+-- Recreate the pre-change state of the completed email fixture. An identical
+-- retry must acknowledge the receipt without updating its historical data.
+update contact_private.inquiries set phone='', preference_at=timestamptz '2026-01-01 00:00:00Z'
+  where receipt=(select receipt from contact_fixture);
+set local role anon;
+do $$
+declare legacy record; response jsonb;
+begin
+  select receipt, payload->>'contactToken' as token into strict legacy from contact_fixture;
+  response := public.set_contact_preference(jsonb_build_object('receipt',legacy.receipt,'contactToken',legacy.token,
+    'method','email','email',lower(legacy.receipt) || '@example.invalid'));
+  if response is distinct from jsonb_build_object('receipt',legacy.receipt,'method','email') then
+    raise exception 'Legacy retry did not acknowledge the original receipt';
+  end if;
+end $$;
+reset role;
+do $$
+begin
+  if not exists (select 1 from contact_private.inquiries where receipt=(select receipt from contact_fixture)
+    and phone='' and preference_at=timestamptz '2026-01-01 00:00:00Z') then
+    raise exception 'Legacy retry overwrote an existing preference';
+  end if;
+end $$;
 rollback;
