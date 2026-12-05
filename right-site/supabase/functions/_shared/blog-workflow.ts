@@ -18,6 +18,7 @@ export type ReviewRequest = ApprovalTuple & { action: ReviewAction; eventId: str
 export interface BlogWorkflowStore {
   getOwner(): Promise<string | null>;
   pairOwner(code: string, userId: string, eventId: string): Promise<unknown>;
+  bindContactGroup(code: string, groupId: string, userId: string, eventId: string): Promise<"paired" | "duplicate" | "ignored">;
   review(input: ReviewRequest): Promise<WorkflowReviewResult>;
   singleNotifiedDraft(): Promise<WorkflowDraft | null>;
 }
@@ -50,6 +51,10 @@ export function createBlogStore(url: string, serviceKey: string, fetcher: typeof
     rpc,
     getOwner: () => rpc<string | null>("get_blog_line_owner"),
     pairOwner: (code, userId, eventId) => rpc("pair_blog_line_owner", { p_code: code, p_line_user_id: userId, p_event_id: eventId }),
+    bindContactGroup: (code, groupId, userId, eventId) =>
+      rpc<"paired" | "duplicate" | "ignored">("bind_contact_line_group", {
+        p_code: code, p_group_id: groupId, p_user_id: userId, p_event_id: eventId,
+      }),
     singleNotifiedDraft: () => rpc<WorkflowDraft | null>("resolve_single_notified_blog_draft"),
     review: (input) => rpc<WorkflowReviewResult>("review_blog_draft", {
       p_draft_id: input.id, p_revision: input.revision, p_content_hash: input.contentHash,
@@ -118,7 +123,7 @@ export type LineWebhookConfig = {
 };
 type LineEvent = {
   type?: unknown; webhookEventId?: unknown; replyToken?: unknown; timestamp?: unknown;
-  source?: { type?: unknown; userId?: unknown };
+  source?: { type?: unknown; userId?: unknown; groupId?: unknown };
   message?: { type?: unknown; text?: unknown }; postback?: { data?: unknown };
   deliveryContext?: { isRedelivery?: unknown };
 };
@@ -164,12 +169,22 @@ export function createLineWebhookHandler(
         if (!rawEvent || typeof rawEvent !== "object" || Array.isArray(rawEvent)) continue;
         const event = rawEvent as LineEvent;
         const userId = event.source?.userId;
-        if (event.source?.type !== "user" || typeof userId !== "string" || !/^U[0-9a-f]{32}$/i.test(userId)) continue;
+        if (typeof userId !== "string" || !/^U[0-9a-f]{32}$/i.test(userId)) continue;
         if (typeof event.webhookEventId !== "string" || !event.webhookEventId || event.webhookEventId.length > 128) continue;
         if (typeof event.timestamp !== "number" || !Number.isSafeInteger(event.timestamp) || event.timestamp <= 0) continue;
         const eventId = `line:${event.webhookEventId}`;
         const message = event.type === "message" && event.message?.type === "text" && typeof event.message.text === "string"
           ? event.message.text.normalize("NFKC").trim() : null;
+        if (event.source?.type === "group") {
+          const code = message?.match(/^問い合わせ通知\s+([a-fA-F0-9]{12})$/)?.[1];
+          const groupId = event.source.groupId;
+          if (!code || typeof groupId !== "string" || !/^C[0-9a-f]{32}$/i.test(groupId)
+            || (config.adminUserId && config.adminUserId !== userId)) continue;
+          const outcome = await storage().bindContactGroup(code.toUpperCase(), groupId, userId, eventId);
+          if (outcome === "paired") await reply(event, "このグループにRiGhtのホームページの新着問い合わせをお知らせします。");
+          continue;
+        }
+        if (event.source?.type !== "user") continue;
         const registration = message?.match(/^登録\s+([A-Fa-f0-9]{12})$/);
         if (registration) {
           if (config.adminUserId && userId !== config.adminUserId) continue;

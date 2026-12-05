@@ -42,15 +42,6 @@ export const FOOTER_LINKS: { label: string; href: string }[] = [
 
 export const CONTACT_HREF = "/contact";
 
-/**
- * お問い合わせフォーム(Googleフォーム)の埋め込みURL。
- * Googleフォーム作成後、「送信」→「埋め込み(<>)」で取得したURLに差し替える。
- * 将来的にResend等を使った独自フォームへ移行する際は、
- * このURLは使わずに ContactFormEmbed.tsx 自体を差し替える想定。
- */
-export const GOOGLE_FORM_EMBED_URL =
-  "https://docs.google.com/forms/d/e/1FAIpQLScO3uh3KwXjy_Kx9P-4S54d8rDnpoilUIBZIjaVATJBjng3Sw/viewform?embedded=true";
-
 // デザイントークン(参照用。実装は Tailwind の arbitrary value で直接指定)
 export const BRAND_COLORS = {
   background: "#F9F8F6",
