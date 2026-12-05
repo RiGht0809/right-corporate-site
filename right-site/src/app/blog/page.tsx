@@ -61,7 +61,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
             {visiblePosts.map((post) => (
               <li key={post.id} className="border-b border-[#25242114]">
                 <Link href={`/blog/${encodeURIComponent(post.slug)}`} className="group block py-8 md:py-10">
-                  {city && <ArticleHeadpiece post={post} />}
+                  <ArticleHeadpiece post={post} showLegacy={city} />
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#68645D]">
                     <time dateTime={post.publishedAt}>{dateLabel(post.publishedAt)}</time>
                     <span className="text-[#765F43]">{post.category}</span>
