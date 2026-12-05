@@ -1,0 +1,29 @@
+.figure {
+  width: 100%;
+  max-width: 36rem;
+  margin: clamp(1.5rem, 4vw, 2.5rem) auto;
+  color: #17162d;
+  break-inside: avoid;
+}
+
+.thumbnail {
+  width: min(100%, 23rem);
+  margin: 0 0 clamp(1rem, 2vw, 1.75rem);
+}
+
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+}
+
+.caption {
+  margin-top: .5rem;
+  border-top: 1px solid currentColor;
+  padding-top: .55rem;
+  font-size: .9rem;
+  line-height: 1.75;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}

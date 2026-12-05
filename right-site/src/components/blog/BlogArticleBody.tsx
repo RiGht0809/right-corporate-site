@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { EditorialFigure } from "@/components/blog/EditorialFigure";
+import { isMarkdownFenceOpening, parseEditorialFigure, readMarkdownFence } from "@/lib/blog/editorial-figure";
 
 type BlogArticleBodyProps = { content: string };
 
@@ -67,8 +69,9 @@ export function BlogArticleBody({ content }: BlogArticleBodyProps) {
   const lines = content.replace(/\r\n?/g, "\n").split("\n");
   const blocks: ReactNode[] = [];
   let index = 0;
-  const isSpecial = (line: string) =>
-    /^(#{1,6}\s|[-*+]\s|\d+[.)]\s|>\s?|```|(?:---+|\*\*\*+)\s*$)/.test(line);
+  const isSpecial = (at: number) =>
+    /^(#{1,6}\s|[-*+]\s|\d+[.)]\s|>\s?|(?:---+|\*\*\*+)\s*$)/.test(lines[at].trim())
+    || isMarkdownFenceOpening(lines[at]);
 
   while (index < lines.length) {
     const line = lines[index].trim();
@@ -101,18 +104,23 @@ export function BlogArticleBody({ content }: BlogArticleBodyProps) {
       continue;
     }
 
-    if (line.startsWith("```")) {
-      const code: string[] = [];
-      index += 1;
-      while (index < lines.length && !lines[index].trim().startsWith("```")) {
-        code.push(lines[index++]);
+    const fence = readMarkdownFence(lines, index);
+    if (fence) {
+      index = fence.nextIndex;
+      if (fence.isEditorialFigure) {
+        const figure = fence.closed ? parseEditorialFigure(fence.body) : null;
+        blocks.push(figure ? (
+          <EditorialFigure key={key} figure={figure} />
+        ) : (
+          <p key={key} className="text-sm">この図解は現在表示できません。</p>
+        ));
+      } else {
+        blocks.push(
+          <pre key={key} className="overflow-x-auto rounded-sm bg-[#F1EEE7] p-5 text-sm leading-[1.8]">
+            <code>{fence.body}</code>
+          </pre>,
+        );
       }
-      if (index < lines.length) index += 1;
-      blocks.push(
-        <pre key={key} className="overflow-x-auto rounded-sm bg-[#F1EEE7] p-5 text-sm leading-[1.8]">
-          <code>{code.join("\n")}</code>
-        </pre>,
-      );
       continue;
     }
 
@@ -165,7 +173,7 @@ export function BlogArticleBody({ content }: BlogArticleBodyProps) {
 
     const paragraph: string[] = [line];
     index += 1;
-    while (index < lines.length && lines[index].trim() && !isSpecial(lines[index].trim())) {
+    while (index < lines.length && lines[index].trim() && !isSpecial(index)) {
       paragraph.push(lines[index++].trim());
     }
     blocks.push(<p key={key}>{inline(paragraph.join(" "))}</p>);

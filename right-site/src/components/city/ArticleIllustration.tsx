@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { BlogArticleBody } from "@/components/blog/BlogArticleBody";
+import { EditorialFigure } from "@/components/blog/EditorialFigure";
+import { firstEditorialFigure, readMarkdownFence } from "@/lib/blog/editorial-figure";
 import type { BlogPost } from "@/lib/blog/types";
 
 type Topic = "kitchen" | "parcel" | "category";
@@ -148,7 +150,13 @@ function CategoryDrawing({ category }: { category: string }) {
   );
 }
 
-export function ArticleHeadpiece({ post }: { post: BlogPost }) {
+export function ArticleHeadpiece({ post, showLegacy = true }: { post: BlogPost; showLegacy?: boolean }) {
+  const figure = firstEditorialFigure(post.content);
+  if (figure) {
+    return <div className="city-article-headpiece"><EditorialFigure figure={figure} thumbnail /></div>;
+  }
+  if (!showLegacy) return null;
+
   const topic = topicFor(post);
   return (
     <div className="city-article-headpiece" data-topic={topic}>
@@ -165,19 +173,23 @@ export function CategoryIllustration({ category }: { category: string }) {
 // only at a real heading outside fenced code, never in a list, quote or paragraph.
 function articleHeadings(content: string) {
   const headings: { text: string; start: number; after: number }[] = [];
-  let code = false;
+  const lines = content.split("\n");
   let offset = 0;
-  for (const line of content.split("\n")) {
-    const trimmed = line.replace(/\r$/, "").trim();
-    if (trimmed.startsWith("```")) code = !code;
-    else if (!code) {
-      const match = /^#{1,6}\s+(.+)/.exec(trimmed);
-      if (match) {
-        const text = match[1].replace(/\s+#+$/, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*|`/g, "");
-        headings.push({ text, start: offset, after: offset + line.length });
-      }
-    }
+  let nextTextLine = 0;
+  for (const [index, line] of lines.entries()) {
+    const start = offset;
     offset += line.length + 1;
+    if (index < nextTextLine) continue;
+    const fence = readMarkdownFence(lines, index);
+    if (fence) {
+      nextTextLine = fence.nextIndex;
+      continue;
+    }
+    const match = /^#{1,6}\s+(.+)/.exec(line.trim());
+    if (match) {
+      const text = match[1].replace(/\s+#+$/, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*|`/g, "");
+      headings.push({ text, start, after: start + line.length });
+    }
   }
   return headings;
 }
@@ -194,6 +206,10 @@ function ReadingGuide({ title, items, category }: { title: string; items: string
 
 export function IllustratedArticleBody({ post }: { post: BlogPost }) {
   const content = post.content.replace(/\r\n?/g, "\n");
+  if (firstEditorialFigure(content)) {
+    return <div className="city-illustrated-body"><BlogArticleBody content={content} /></div>;
+  }
+
   const headings = articleHeadings(content);
   const topic = topicFor(post);
   const target = topic === "kitchen"
