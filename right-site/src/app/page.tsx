@@ -34,9 +34,9 @@ const realEstateAgentJsonLd = {
 };
 
 const services = [
-  { title: "売りたい。", lead: "売るかどうか、まだ決まっていなくても。", body: "価格の目安、売却の時期、手元に残るお金まで。今の状況を整理し、納得して進められる道筋を一緒に考えます。", action: "売却について相談する" },
-  { title: "買いたい。", lead: "気に入った家を、納得できる選択に。", body: "土地や建物の価格だけでなく、資金計画や購入後の暮らしも。気になる点を一つずつ確かめ、住まい探しに伴走します。", action: "購入について相談する" },
-  { title: "受け継ぐ。住み替える。", lead: "家族のこれからも、一緒に考える。", body: "相続した不動産の売却・活用や、住み替えの段取り。結論を急がず、ご家族の想いや事情を大切にしながら選択肢を整理します。", action: "相続・住み替えを相談する" },
+  { title: "売りたい。", lead: "売るかどうか、まだ決まっていなくても。", body: "価格の目安、売却の時期、手元に残るお金まで。今の状況を整理し、納得して進められる道筋を一緒に考えます。", topic: "売却", action: "売却について相談する" },
+  { title: "買いたい。", lead: "気に入った家を、納得できる選択に。", body: "土地や建物の価格だけでなく、資金計画や購入後の暮らしも。気になる点を一つずつ確かめ、住まい探しに伴走します。", topic: "購入", action: "購入について相談する" },
+  { title: "受け継ぐ。住み替える。", lead: "家族のこれからも、一緒に考える。", body: "相続した不動産の売却・活用や、住み替えの段取り。結論を急がず、ご家族の想いや事情を大切にしながら選択肢を整理します。", topic: "相続", action: "相続について相談する" },
 ];
 
 export default function HomePage() {
@@ -47,9 +47,9 @@ export default function HomePage() {
       <div className="hero-copy">
         <p className="eyebrow">NAGOYA / REAL ESTATE & LIFE</p>
         <div className="hero-word" aria-hidden="true">GOOD<br /><span>MOVES.</span></div>
-        <h1 id="home-title">不動産のこと、<br />気軽に。まっすぐに。</h1>
+        <h1 id="home-title">あま市・名古屋市で<br />家を売る・買うの相談は、RiGhtへ</h1>
         <p className="hero-lead">売りたい、買いたい、受け継ぎたい。<br />まだ答えが出ていなくても、大丈夫。<br />「何から始めよう」から、お付き合いします。</p>
-        <div className="hero-actions"><Link href="/contact" className="button">まずは相談してみる</Link><span className="hero-note">名古屋・愛知の不動産相談<br />株式会社RiGht</span></div>
+        <div className="hero-actions"><Link href="/contact" className="button">無料相談・査定を申し込む</Link><span className="hero-note">名古屋・愛知の不動産相談<br />株式会社RiGht</span></div>
       </div>
       <figure className="hero-photo">
         <Image src="/images/service-real-estate.png" alt="木のぬくもりを感じる室内と、窓の外に広がる街並みのイメージ" width={1024} height={572} priority sizes="(max-width: 760px) 100vw, 55vw" />
@@ -63,7 +63,7 @@ export default function HomePage() {
       <div className="service-list">{services.map((service) => <article className="service-row" key={service.title}>
 
         <div className="service-heading"><h3>{service.title}</h3></div>
-        <div className="service-text"><h4>{service.lead}</h4><p>{service.body}</p><Link href="/contact" className="text-link">{service.action}</Link></div>
+        <div className="service-text"><h4>{service.lead}</h4><p>{service.body}</p><Link href={`/contact?topic=${service.topic}#form`} className="text-link">{service.action}</Link>{service.topic === "相続" && <>　<Link href="/contact?topic=住み替え#form" className="text-link">住み替えについて相談する</Link></>}</div>
       </article>)}</div>
     </div></section>
     <section className="home-about" id="about" aria-labelledby="about-title"><div className="container">

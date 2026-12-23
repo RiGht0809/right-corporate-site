@@ -17,6 +17,10 @@ function FieldLabel({ text, optional = false }: { text: string; optional?: boole
   return <span className={styles.label}>{text}<small>{optional ? "任意" : "必須"}</small></span>;
 }
 
+function validPhone(phone: string) {
+  return /^\+?[0-9]{7,15}$/.test(phone.normalize("NFKC").replace(/[\s()‐‑‒–—−ー-]/g, ""));
+}
+
 function ContactDetails() {
   return (
     <div className={styles.details}>
@@ -134,7 +138,7 @@ function Finished({ result, restart }: { result: Confirmation; restart: () => vo
   useEffect(() => { title.current?.focus(); }, []);
   return (
     <section className={styles.confirmation} aria-labelledby="contact-finished">
-      <h2 id="contact-finished" ref={title} tabIndex={-1}>連絡方法を登録しました。</h2>
+      <h2 id="contact-finished" ref={title} tabIndex={-1}>ご相談を受け付けました。</h2>
       <ReceiptNumber receipt={result.receipt} />
       {result.method === "line" ? <LineHandoff receipt={result.receipt} /> : (
         <p>{result.method === "email" ? "担当者がご相談内容を確認し、ご登録のメールアドレスにお返事します。" : "担当者がご相談内容を確認し、ご登録の番号に電話でご連絡します。"}</p>
@@ -160,7 +164,7 @@ function PreferenceForm({ intake, finish }: { intake: Intake; finish: (result: C
     const data = new FormData(form);
     const phone = String(data.get("phone") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
-    if (!/^\+?[0-9]{7,15}$/.test(phone.normalize("NFKC").replace(/[\s()‐‑‒–—−ー-]/g, ""))) {
+    if (!validPhone(phone)) {
       setError("電話番号は市外局番または携帯番号の先頭から、7〜15桁の数字でご入力ください。");
       form.querySelector<HTMLInputElement>('[name="phone"]')?.focus();
       return;
@@ -213,12 +217,17 @@ function PreferenceForm({ intake, finish }: { intake: Intake; finish: (result: C
 }
 
 export function ContactForm() {
+  const [initialTopic, setInitialTopic] = useState("");
   const [stage, setStage] = useState<Stage>({ phase: "intake" });
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const active = useRef(false);
   const lastAttempt = useRef<{ contents: string; id: string; token: string } | null>(null);
-  useEffect(() => { setStage(restoreStage()); }, []);
+  useEffect(() => {
+    setStage(restoreStage());
+    const topic = new URLSearchParams(window.location.search).get("topic");
+    if (topic && topics.includes(topic)) setInitialTopic(topic);
+  }, []);
 
   function go(next: Stage) {
     setStage(next);
@@ -231,9 +240,22 @@ export function ContactForm() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (active.current) return;
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     const value = (key: string) => String(data.get(key) ?? "").trim();
+    const method = value("method");
+    if (method !== "line" && method !== "phone" && method !== "email") {
+      setError("ご希望の連絡方法をお選びください。");
+      return;
+    }
+    const phone = value("phone");
+    if (!validPhone(phone)) {
+      setError("電話番号は市外局番または携帯番号の先頭から、7〜15桁の数字でご入力ください。");
+      form.querySelector<HTMLInputElement>('[name="phone"]')?.focus();
+      return;
+    }
     const payload = {
+      method, phone, email: value("email"),
       name: value("name"), address: value("address"), topic: value("topic"), message: value("message"),
       preferredTime: value("preferredTime"), consent: data.get("consent") === "on", website: value("website"),
     };
@@ -251,9 +273,9 @@ export function ContactForm() {
       }
       const { id, token } = lastAttempt.current;
       const result = await post("/api/contact", { ...payload, requestId: id, contactToken: token });
-      if (typeof result.receipt !== "string" || !receiptFormat.test(result.receipt) || result.contactToken !== token) throw new Error("Invalid receipt");
+      if (typeof result.receipt !== "string" || !receiptFormat.test(result.receipt) || result.method !== method) throw new Error("Invalid receipt");
       lastAttempt.current = null;
-      go({ phase: "preference", intake: { receipt: result.receipt, contactToken: token, createdAt: Date.now() } });
+      go({ phase: "complete", result: { receipt: result.receipt, method } });
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {
@@ -268,7 +290,7 @@ export function ContactForm() {
   return (
     <form onSubmit={submit} method="post" action="/api/contact" className={styles.panel}>
       <noscript>フォームを送信するにはJavaScriptを有効にしてください。お電話（<a href={`tel:${PHONE_NUMBER_TEL}`}>{PHONE_NUMBER_DISPLAY}</a>）でもご相談いただけます。</noscript>
-      <p className={styles.flowNote}>ご相談を送ると受付番号が表示されます。次の画面で、LINE・電話・メールからご希望の連絡方法をお選びください。</p>
+      <p className={styles.flowNote}>ご相談内容と連絡先を入力すると、受付番号が表示されます。担当者がご希望の方法でお返事します。LINEをご希望の方は、送信後に公式LINEへ受付番号をお送りください。</p>
       <fieldset disabled={sending} className={styles.fields}>
         <legend className={styles.heading}>ご相談について</legend>
         <label>
@@ -277,7 +299,7 @@ export function ContactForm() {
         </label>
         <label>
           <FieldLabel text="相談の種類" />
-          <select name="topic" defaultValue="" required>
+          <select name="topic" value={initialTopic} onChange={(event) => setInitialTopic(event.target.value)} required>
             <option value="" disabled>お選びください</option>
             {topics.map((topic) => <option key={topic}>{topic}</option>)}
           </select>
@@ -293,6 +315,17 @@ export function ContactForm() {
         <label>
           <FieldLabel text="相談しやすい曜日・時間帯" optional />
           <input name="preferredTime" type="text" maxLength={160} placeholder="例）平日の18時以降、土曜の午前中" />
+        </label>
+      </fieldset>
+      <fieldset disabled={sending} className={styles.fields}>
+        <legend className={styles.heading}>お返事の連絡先</legend>
+        <ContactDetails />
+        <label>
+          <FieldLabel text="ご希望の連絡方法" />
+          <select name="method" defaultValue="" required>
+            <option value="" disabled>お選びください</option>
+            {Object.entries(replyMethods).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
         </label>
       </fieldset>
       <div className={styles.trap} aria-hidden="true"><label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label></div>

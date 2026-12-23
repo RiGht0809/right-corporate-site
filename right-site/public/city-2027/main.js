@@ -1,13 +1,16 @@
 const topics = [
   {
+    category: "売却",
     title: "売る時期から、考える。",
     description: "いくらで、いつまでに売りたいか。住み替えや引き渡しの予定も含めて整理できます。",
   },
   {
+    category: "購入",
     title: "住みたい街から、考える。",
     description: "通勤、買い物、休日の過ごし方。間取りや予算と一緒に、暮らしに合う条件を探します。",
   },
   {
+    category: "相続",
     title: "手元にある資料から、考える。",
     description: "相続した家や土地をどうするか。場所や今の使い方など、分かっていることからお聞きします。",
   },
@@ -32,6 +35,7 @@ function selectTopic(button) {
 
   buttons.forEach((option) => option.setAttribute("aria-pressed", String(option === button)));
   topic.dataset.active = index;
+  document.querySelector(".topic-link").href = "/contact?topic=" + encodeURIComponent(topics[index].category) + "#form";
   topicTitle.textContent = topics[index].title;
   description.textContent = topics[index].description;
   digit.textContent = String(Number(index) + 1);

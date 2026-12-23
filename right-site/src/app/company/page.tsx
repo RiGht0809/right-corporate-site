@@ -53,6 +53,7 @@ const ROWS: { label: string; value: ReactNode }[] = [
       </a>
     ),
   },
+  { label: "不動産のご相談担当", value: "伊藤 典宏（専務取締役・営業部長）" },
   { label: "FAX番号", value: FAX_NUMBER_DISPLAY },
   { label: "営業時間", value: BUSINESS_HOURS },
   { label: "定休日", value: `${CLOSED_DAY}(要相談で対応可)` },
@@ -67,7 +68,7 @@ export default function CompanyPage() {
         <CityHero
           label="株式会社RiGht"
           title="会社概要"
-          lead="名古屋市西区に事務所を構え、あま市・名古屋市を中心に住まいと土地のご相談を承っています。"
+          lead="名古屋市西区に事務所を構え、あま市・名古屋市を中心に住まいと土地のご相談を承っています。12月12日に第5期を迎えました。地域の皆さまのご支援に心より感謝申し上げます。"
         />
         <section className="city-content" aria-labelledby="city-company-details">
           <div className={styles.heading}>
@@ -97,7 +98,7 @@ export default function CompanyPage() {
 
   return (
     <PageShell>
-      <PageIntro title="会社概要" />
+      <PageIntro title="会社概要" lead="おかげさまで、12月12日に第5期を迎えました。ご相談くださった皆さま、地域の皆さまに心より感謝申し上げます。" />
 
       <section className="pb-20 md:pb-28">
         <Container>
@@ -109,7 +110,7 @@ export default function CompanyPage() {
                   className="grid grid-cols-1 gap-2 py-6 text-sm md:grid-cols-[10rem_1fr] md:gap-6 md:text-base"
                 >
                   <dt className="text-[#68645D]">{row.label}</dt>
-                  <dd className="leading-[1.9] text-[#252421]">{row.value}</dd>
+                  <dd className="leading-[1.9] text-[#252421]">{row.value}{row.label === "所在地" && <CompanyAreaMap />}</dd>
                 </div>
               ))}
             </dl>
