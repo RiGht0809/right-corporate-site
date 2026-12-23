@@ -59,7 +59,7 @@ function isSameSiteOrigin(request: Request): boolean {
   }
 }
 
-export async function handleContactRequest(request: Request, operation: "submit_contact_inquiry" | "set_contact_preference") {
+export async function handleContactRequest(request: Request, operation: "submit_complete_contact_inquiry" | "set_contact_preference") {
   if (!isSameSiteOrigin(request)) {
     return error(403, "サイトのお問い合わせページから送信してください。");
   }
@@ -86,7 +86,7 @@ export async function handleContactRequest(request: Request, operation: "submit_
         apikey: config.key, "Content-Type": "application/json",
         ...(config.key.startsWith("eyJ") ? { Authorization: "Bearer " + config.key } : {}),
       },
-      body: JSON.stringify(operation === "submit_contact_inquiry"
+      body: JSON.stringify(operation === "submit_complete_contact_inquiry"
         ? { p_input: input, p_source: sourceBucket(request) } : { p_input: input }),
       cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10_000),
     });
@@ -100,11 +100,8 @@ export async function handleContactRequest(request: Request, operation: "submit_
       throw new Error();
     }
     if (typeof result?.receipt !== "string" || !/^RGT-[0-9A-F]{16}$/.test(result.receipt)) throw new Error();
-    if (operation === "submit_contact_inquiry") {
-      if (typeof input.contactToken !== "string" || !/^[a-f0-9]{64}$/.test(input.contactToken)) throw new Error();
-      return Response.json({ receipt: result.receipt, contactToken: input.contactToken }, { status: 200, headers: noStore });
-    }
-    if (result.receipt !== input.receipt || result.method !== input.method || !["line", "phone", "email"].includes(result.method)) throw new Error();
+    if ((operation === "set_contact_preference" && result.receipt !== input.receipt) ||
+        result.method !== input.method || !["line", "phone", "email"].includes(result.method)) throw new Error();
     return Response.json({ receipt: result.receipt, method: result.method }, { status: 200, headers: noStore });
   } catch {
     return error(503, "受付結果を確認できませんでした。同じ内容でもう一度送信してください。");
