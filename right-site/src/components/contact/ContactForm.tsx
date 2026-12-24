@@ -222,12 +222,19 @@ export function ContactForm() {
   const lastAttempt = useRef<{ contents: string; id: string; token: string } | null>(null);
   useEffect(() => { setStage(restoreStage()); }, []);
 
-  const { confirmBeforeSubmit, review } = useJikkaReview();
+  const [fromCheck, setFromCheck] = useState(false);
+  const [isPreview, setIsPreview] = useState(false);
+  const { confirmBeforeSubmit, review } = useJikkaReview(isPreview);
   const [checkMemo, setCheckMemo] = useState("");
   const [memoInserted, setMemoInserted] = useState(false);
   const messageField = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     // Keep the memo separate from the progress of an earlier inquiry.
+    if (window.location.pathname !== "/contact" ||
+        new URLSearchParams(window.location.search).get("from") !== "jikka") return;
+    setFromCheck(true);
+    setIsPreview(process.env.NEXT_PUBLIC_VERCEL_ENV === "preview" ||
+      /^right-corporate-site-git-[a-z0-9-]+\.vercel\.app$/.test(window.location.hostname));
     const memo = takeJikkaMemo();
     if (memo) setCheckMemo(memo);
   }, []);
@@ -242,6 +249,7 @@ export function ContactForm() {
   function go(next: Stage) {
     // Only a successful NEW inquiry consumes the draft. Resume older receipts first.
     if (stage.phase === "intake" && next.phase !== "intake") {
+      setFromCheck(false);
       setCheckMemo("");
       setMemoInserted(false);
     }
@@ -265,7 +273,7 @@ export function ContactForm() {
       setError("お名前と相談内容を入力してください。");
       return;
     }
-    if (checkMemo && !confirmBeforeSubmit(event)) return;
+    if (fromCheck && (!confirmBeforeSubmit(event) || isPreview)) return;
     active.current = true;
     setSending(true);
     setError("");
@@ -303,6 +311,7 @@ export function ContactForm() {
       <p className={styles.flowNote}>ご相談を送ると受付番号が表示されます。次の画面で、LINE・電話・メールからご希望の連絡方法をお選びください。</p>
       <fieldset disabled={sending} className={styles.fields}>
         <legend className={styles.heading}>ご相談について</legend>
+        {isPreview && fromCheck && <p className={styles.hint} role="status">プレビュー専用です。架空の情報でお試しください。相談は送信されません。</p>}
         <label>
           <FieldLabel text="お名前" />
           <input name="name" type="text" autoComplete="name" maxLength={100} required placeholder="例）山田 太郎" />
@@ -321,7 +330,7 @@ export function ContactForm() {
         <label>
           <FieldLabel text="相談内容" />
           {memoInserted && (
-            <span className={styles.hint} role="status">実家の売却準備チェックからメモを引き継ぎました。内容を確認・編集してから送信してください。</span>
+            <span className={styles.memoNotice} role="status">実家の売却準備チェックからメモを引き継ぎました。内容を確認・編集してから送信してください。</span>
           )}
           <textarea ref={messageField} name="message" rows={memoInserted ? 8 : 4} maxLength={2000} required placeholder="今気になっていることや、ご相談のきっかけをお聞かせください。" />
         </label>
@@ -343,8 +352,8 @@ export function ContactForm() {
           <span><a href="/privacy" target="_blank" rel="noopener noreferrer">個人情報の取扱い</a>を確認し、相談のための利用に同意します。</span>
         </label>
         {error && <p role="alert" className={styles.error}>{error}</p>}
-        <button className={styles.action} type="submit" disabled={sending}>{sending ? "送信中…" : checkMemo ? "入力内容を確認する" : "相談内容を送信する"}</button>
-        {checkMemo && review}
+        <button className={styles.action} type="submit" disabled={sending}>{sending ? "送信中…" : fromCheck ? "入力内容を確認する" : "相談内容を送信する"}</button>
+        {fromCheck && review}
       </div>
     </form>
   );

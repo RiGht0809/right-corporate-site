@@ -80,7 +80,7 @@ export default function RealEstateServicePage() {
         referrerPolicy="no-referrer"
         width="100%"
         height="850"
-        style={{ display: "block", width: "100%", border: 0, scrollMarginTop: 80 }}
+        style={{ display: "block", width: "100%", border: 0, scrollMarginTop: 100 }}
       />
 
       <PageCta title="どの相談から始めればよいか分からない、という方も大丈夫です。" />

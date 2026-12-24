@@ -9,7 +9,7 @@ const labels = [
   ["method", "希望する連絡方法"], ["phone", "電話番号"], ["email", "メールアドレス"],
 ] as const;
 
-export function useJikkaReview() {
+export function useJikkaReview(isPreview: boolean) {
   const dialog = useRef<HTMLDialogElement>(null);
   const approved = useRef<string | null>(null);
   const [fields, setFields] = useState<Array<[string, string]>>([]);
@@ -52,13 +52,13 @@ export function useJikkaReview() {
   const review = (
     <dialog ref={dialog} aria-labelledby="jikka-review-title" className={styles.review}>
       <h2 id="jikka-review-title">相談内容の確認</h2>
-      <p>送信前に、ご相談内容とお名前をご確認ください。</p>
+      <p>{isPreview ? "プレビューのため、送信はできません。" : "送信前に、ご相談内容とお名前をご確認ください。"}</p>
       <dl>{fields.map(([name, value]) => (
         <div key={name}><dt>{name}</dt><dd>{value}</dd></div>
       ))}</dl>
       <div className={styles.reviewActions}>
         <button type="button" className={styles.restart} onClick={() => dialog.current?.close()}>入力内容を修正する</button>
-        <button type="button" className={styles.action} onClick={send}>相談内容を送信する</button>
+        <button type="button" className={styles.action} disabled={isPreview} onClick={send}>{isPreview ? "送信なし（確認用）" : "相談内容を送信する"}</button>
       </div>
     </dialog>
   );

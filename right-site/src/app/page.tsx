@@ -80,7 +80,7 @@ export default function HomePage() {
       referrerPolicy="no-referrer"
       width="100%"
       height="850"
-      style={{ display: "block", width: "100%", border: 0, scrollMarginTop: 80 }}
+      style={{ display: "block", width: "100%", border: 0, scrollMarginTop: 100 }}
     />
     <section className="home-about" id="about" aria-labelledby="about-title"><div className="container">
       <div className="about-grid">

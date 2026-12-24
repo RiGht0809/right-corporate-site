@@ -184,3 +184,5 @@
 .review dd { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 .reviewActions { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
 .reviewActions button { margin-top: 0; }
+
+.fields .memoNotice { display: block; font-size: .92rem; margin-bottom: .6rem; }

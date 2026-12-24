@@ -99,3 +99,12 @@ test("three entry points, no questionnaire API, demo data, tracking, or free-tex
   assert.doesNotMatch(html, /fetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|WebSocket|document\.cookie|demoJikkaMemo|vercel\.app|<form/);
   assert.doesNotMatch(script, /encodeURIComponent|postMessage/);
 });
+
+test("the check review in a branch preview cannot send an inquiry", () => {
+  const form = read("src/components/contact/ContactForm.tsx");
+  const review = read("src/components/contact/JikkaReview.tsx");
+  assert.match(review, /disabled=\{isPreview\}/);
+  assert.match(form, /if \(fromCheck && \(!confirmBeforeSubmit\(event\) \|\| isPreview\)\) return;/);
+  assert.equal(form.indexOf("!confirmBeforeSubmit(event)") < form.indexOf('await post("/api/contact",'), true);
+  assert.match(form, /NEXT_PUBLIC_VERCEL_ENV === "preview"/);
+});
