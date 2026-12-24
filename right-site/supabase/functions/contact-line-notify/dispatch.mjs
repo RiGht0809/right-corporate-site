@@ -4,15 +4,78 @@ const groupFormat = /^C[0-9a-f]{32}$/i;
 const base = "https://api.line.me/v2/bot";
 
 function validClaim(claim) {
-  return claim && receiptFormat.test(claim.receipt) && groupFormat.test(claim.group)
+  return claim && typeof claim.receipt === "string" && receiptFormat.test(claim.receipt) && groupFormat.test(claim.group)
     && uuidFormat.test(claim.retryKey) && uuidFormat.test(claim.lease);
 }
 
-async function pushNotice(claim, token, fetcher) {
-  const receipt = claim.receipt;
+// Only exact, fixed choices from the published check can reach the staff chat.
+// Keep this independent of the SQL allowlist. Never include a free-form field.
+const allowed = {
+  topic: ["売却", "購入", "相続", "住み替え", "賃貸", "通信", "その他"],
+  home: ["空き家になっている", "自分や家族が住んでいる", "人に貸している", "その他・よくわからない"],
+  owner: ["自分だけ", "親や親族の一人", "亡くなった方の名義が残っている", "共有名義・土地と建物で名義が違う", "よくわからない"],
+  family: ["方向性を確認できている", "まだ話していない・相談中", "意見が分かれている・連絡がつかない", "所有者ご本人の意思を確認しにくい", "自分だけで考えている・よくわからない"],
+  goal: ["売るか、残すかを考えたい", "売却へ向けて順番を知りたい", "期限があるので急いで相談したい", "まだ何も決めていない"],
+  docs: ["固定資産税の納税通知書・課税明細", "土地・建物の登記事項証明書", "間取り図・測量図など", "購入時の契約書やリフォーム記録", "手元にない・不明"],
+  question: ["「残す場合と売る場合を比べる」について、進め方を教えてください。",
+    "「売却を考える理由と希望時期を整理」について、進め方を教えてください。",
+    "「期限と理由を先に伝える」について、進め方を教えてください。",
+    "「気になることを一つ決める」について、進め方を教えてください。",
+    "「家族で話す日を決める」について、進め方を教えてください。",
+    "「意見の違いと連絡状況を整理する」について、進め方を教えてください。",
+    "「所有者の意思を確認できる方法を相談」について、進め方を教えてください。",
+    "「所有者ご本人の希望を確認」について、進め方を教えてください。",
+    "「相続の手続き状況を整理する」について、進め方を教えてください。",
+    "「土地と建物それぞれの所有者を確認」について、進め方を教えてください。",
+    "「まずは土地と建物の名義を確かめる」について、進め方を教えてください。",
+    "「賃貸借契約の内容を確認」について、進め方を教えてください。"],
+};
+
+function choice(key, input) {
+  return allowed[key].find(value => value === input);
+}
+
+function materials(list) {
+  if (!Array.isArray(list) || list.length === 0 || list.length > 4 ||
+      new Set(list).size !== list.length || (list.length > 1 && list.includes("手元にない・不明"))) return;
+  const values = list.map(item => choice("docs", item));
+  if (values.every(Boolean)) return values.join("、");
+}
+
+export function formatNotice({ receipt, summary }) {
+  if (typeof receipt !== "string" || !receiptFormat.test(receipt)) throw Error("Invalid receipt");
   const url = "https://right-corporate-site.vercel.app/admin/inquiries?receipt=" + receipt;
-  const text = "HPに新しいご相談が届きました。\n受付番号 " + receipt
+  const fallback = "HPに新しいご相談が届きました。\n受付番号 " + receipt
     + "\n\n相談内容とご希望の連絡方法はこちらでご確認ください。連絡方法は受付後に登録されます。\n" + url;
+  if (!summary || typeof summary !== "object" || Array.isArray(summary)) return fallback;
+
+  const topic = choice("topic", summary.topic);
+  const fields = [
+    ["利用状況", choice("home", summary.home)],
+    ["名義", choice("owner", summary.owner)],
+    ["ご家族の状況", choice("family", summary.family)],
+    ["ご希望", choice("goal", summary.goal)],
+    ["資料", materials(summary.docs)],
+  ];
+  const question = choice("question", summary.question);
+  if (!question && !fields.some(([, value]) => value)) return fallback;
+  const changed = !question || !topic || summary.extra !== false || fields.some(([, value]) => !value);
+  const lines = [
+    "🏠 新規お問い合わせ" + (topic ? "｜" + topic : ""),
+    "【実家の売却準備チェック経由】",
+    "",
+    ...fields.map(([label, value]) => "■ " + label + "　" + (value || "詳細画面で確認")),
+    "",
+    "【相談内容】",
+    question || "相談文は詳細画面でご確認ください。",
+  ];
+  if (changed) lines.push("※ 追記・変更があります。全文は詳細画面でご確認ください。");
+  lines.push("", "受付番号 " + receipt, "🔗 詳細・連絡先を確認する", url);
+  return lines.join("\n");
+}
+
+async function pushNotice(claim, token, fetcher) {
+  const text = formatNotice(claim);
   try {
     const res = await fetcher(base + "/message/push", {
       method: "POST", redirect: "error", signal: AbortSignal.timeout(9000),
