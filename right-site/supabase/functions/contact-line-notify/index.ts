@@ -1,4 +1,5 @@
 import { createHandler } from "./dispatch.mjs";
+import { runReplies } from "./replies.mjs";
 
 declare const Deno: { env: { get(name: string): string | undefined }; serve(handler: (request: Request) => Promise<Response>): void };
 
@@ -18,4 +19,4 @@ async function rpc(name: string, args: Record<string, unknown>) {
   return body ? JSON.parse(body) : null;
 }
 
-Deno.serve(createHandler({ rpc, getToken: () => Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") }));
+Deno.serve(createHandler({ rpc, runReplies, getToken: () => Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") }));

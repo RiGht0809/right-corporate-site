@@ -105,7 +105,11 @@ export async function handleContactRequest(request: Request, operation: "submit_
       return Response.json({ receipt: result.receipt, contactToken: input.contactToken }, { status: 200, headers: noStore });
     }
     if (result.receipt !== input.receipt || result.method !== input.method || !["line", "phone", "email"].includes(result.method)) throw new Error();
-    return Response.json({ receipt: result.receipt, method: result.method }, { status: 200, headers: noStore });
+    // A one-time LINE linking code is separate from the intake credential.
+    // A completed legacy preference may only have a receipt.
+    const lineCode = result.method === "line" && typeof result.lineCode === "string" &&
+      /^[A-F0-9]{24}$/.test(result.lineCode) ? result.lineCode : undefined;
+    return Response.json({ receipt: result.receipt, method: result.method, lineCode }, { status: 200, headers: noStore });
   } catch {
     return error(503, "受付結果を確認できませんでした。同じ内容でもう一度送信してください。");
   }

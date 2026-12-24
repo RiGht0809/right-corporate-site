@@ -75,12 +75,15 @@ export function formatNotice({ receipt, summary }) {
 }
 
 async function pushNotice(claim, token, fetcher) {
-  const text = formatNotice(claim);
+  return pushMessages(claim.group, [{ type: "text", text: formatNotice(claim) }], claim.retryKey, token, fetcher);
+}
+
+async function pushMessages(to, messages, retryKey, token, fetcher) {
   try {
     const res = await fetcher(base + "/message/push", {
       method: "POST", redirect: "error", signal: AbortSignal.timeout(9000),
-      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", "X-Line-Retry-Key": claim.retryKey },
-      body: JSON.stringify({ to: claim.group, messages: [{ type: "text", text }] }),
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", "X-Line-Retry-Key": retryKey },
+      body: JSON.stringify({ to, messages }),
     });
     if (res.ok) return "accepted";
     if (res.status === 409) return res.headers.get("x-line-accepted-request-id")?.trim() ? "already_accepted" : "unknown_conflict";
@@ -93,7 +96,7 @@ async function pushNotice(claim, token, fetcher) {
 
 // All routing and message content come from the protected queue and fixed
 // application settings. The wake request contributes no message fields.
-export function createHandler({ rpc, getToken, fetcher = fetch }) {
+export function createHandler({ rpc, getToken, fetcher = fetch, runReplies }) {
   return async (request) => {
     if (request.method !== "POST") return new Response(null, { status: 405 });
     const proof = request.headers.get("x-right-contact-wake") || "";
@@ -128,6 +131,9 @@ export function createHandler({ rpc, getToken, fetcher = fetch }) {
           p_receipt: claim.receipt, p_lease: claim.lease, p_result: outcome,
         });
         if (finished !== true || outcome === "quota" || outcome === "credentials" || outcome === "unavailable") break;
+      }
+      if (runReplies) {
+        await runReplies(rpc, (to, messages, retryKey) => pushMessages(to, messages, retryKey, token, fetcher));
       }
       return new Response(null, { status: 204 });
     } catch { return new Response(null, { status: 503 }); }
