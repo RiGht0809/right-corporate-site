@@ -1202,3 +1202,27 @@
   padding-top: 0;
   background: var(--paper);
 }
+
+.right-american .jikka-action {
+  padding-block: 6px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.right-american .jikka-action a {
+  display: inline-block;
+  padding: 10px 16px;
+  font-size: 16px;
+  color: #17162d;
+  background: #dfff35;
+  border: 1px solid currentColor;
+}
+
+.right-american .jikka-action a:hover {
+  background: var(--navy);
+  color: var(--paper);
+}

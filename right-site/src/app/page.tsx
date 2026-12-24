@@ -44,12 +44,18 @@ export default function HomePage() {
     <NewYearHomeRefresh />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(realEstateAgentJsonLd) }} />
     <section className="home-hero" aria-labelledby="home-title"><div className="container hero-grid">
+      <div>
       <div className="hero-copy">
         <p className="eyebrow">NAGOYA / REAL ESTATE & LIFE</p>
         <div className="hero-word" aria-hidden="true">GOOD<br /><span>MOVES.</span></div>
         <h1 id="home-title">不動産のこと、<br />気軽に。まっすぐに。</h1>
         <p className="hero-lead">売りたい、買いたい、受け継ぎたい。<br />まだ答えが出ていなくても、大丈夫。<br />「何から始めよう」から、お付き合いします。</p>
         <div className="hero-actions"><Link href="/contact" className="button">まずは相談してみる</Link><span className="hero-note">名古屋・愛知の不動産相談<br />株式会社RiGht</span></div>
+      </div>
+        <div className="jikka-action">
+          <a href="#check">実家の売却準備チェック</a>
+          <span>無料・全5問</span>
+        </div>
       </div>
       <figure className="hero-photo">
         <Image src="/images/service-real-estate.png" alt="木のぬくもりを感じる室内と、窓の外に広がる街並みのイメージ" width={1024} height={572} priority sizes="(max-width: 760px) 100vw, 55vw" />
@@ -66,6 +72,16 @@ export default function HomePage() {
         <div className="service-text"><h4>{service.lead}</h4><p>{service.body}</p><Link href="/contact" className="text-link">{service.action}</Link></div>
       </article>)}</div>
     </div></section>
+    <iframe
+      id="check"
+      title="実家の売却準備チェック"
+      src="/jikka-check.html"
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      width="100%"
+      height="850"
+      style={{ display: "block", width: "100%", border: 0, scrollMarginTop: 80 }}
+    />
     <section className="home-about" id="about" aria-labelledby="about-title"><div className="container">
       <div className="about-grid">
         <figure className="about-photo">

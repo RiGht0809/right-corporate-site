@@ -163,3 +163,24 @@
 .embedded .fields:first-of-type { margin-top: .3rem; }
 .flowNote { margin: .65rem 0 0; }
 .panel .restart { display: inline-block; margin-top: 1.35rem; padding: .35rem 0; text-decoration: underline; text-underline-offset: .2em; }
+
+.review {
+  width: min(38rem, 94vw);
+  max-height: 88vh;
+  max-height: 88dvh;
+  padding: clamp(1rem, 4vw, 2rem);
+  margin: auto;
+  color: var(--tone);
+  background: var(--surface);
+  border: 1px solid var(--tone);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.review::backdrop { background: rgb(18 22 36 / 58%); }
+.review h2 { font-size: 1.35rem; font-weight: 750; }
+.review dl { margin: 1.25rem 0; }
+.review dl div { border-top: 1px solid var(--border); padding-block: .65rem; }
+.review dt { font-size: .9rem; font-weight: 700; }
+.review dd { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.reviewActions { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
+.reviewActions button { margin-top: 0; }

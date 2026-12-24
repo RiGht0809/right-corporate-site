@@ -72,6 +72,17 @@ export default function RealEstateServicePage() {
         </Container>
       </section>
 
+      <iframe
+        id="check"
+        title="実家の売却準備チェック"
+        src="/jikka-check.html"
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        width="100%"
+        height="850"
+        style={{ display: "block", width: "100%", border: 0, scrollMarginTop: 80 }}
+      />
+
       <PageCta title="どの相談から始めればよいか分からない、という方も大丈夫です。" />
     </PageShell>
   );

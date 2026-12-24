@@ -239,3 +239,27 @@ h2 { font-size: clamp(44px, 7.8vw, 118px); font-weight: 950; line-height: 1.04; 
     font-size: 12px;
   }
 }
+
+#check { display: block; width: 100%; border: 0; }
+.check-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 14px;
+  font-size: 14px;
+  font-weight: 750;
+}
+.check-action .hero-link {
+  min-height: 52px;
+  padding: 14px 20px;
+  background: var(--acid);
+  font-size: 17px;
+}
+.check-action .hero-link:hover { background: var(--indigo); color: var(--paper); }
+@media (max-width: 880px) {
+  .check-action { gap: 6px 10px; font-size: 13px; }
+  .check-action .hero-link { font-size: 16px; padding: 12px 14px; }
+}
+@media (max-width: 380px) {
+  .check-action .hero-link { font-size: 15px; padding-inline: 10px; }
+}
