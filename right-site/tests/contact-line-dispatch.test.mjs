@@ -64,3 +64,23 @@ test("stable retry key and LINE acceptance evidence govern completion", async ()
     assert.equal(r.pushes[0].headers["X-Line-Retry-Key"],claim.retryKey);
   }
 });
+
+test("dispatch uses only the five choices and approved question from the protected queue", async () => {
+  const summary = {
+    topic: "相続", home: "空き家になっている", owner: "亡くなった方の名義が残っている",
+    family: "まだ話していない・相談中", goal: "売るか、残すかを考えたい",
+    docs: ["土地・建物の登記事項証明書", "間取り図・測量図など"],
+    question: "「相続の手続き状況を整理する」について、進め方を教えてください。",
+    extra: true, message: "非公開の追記", email: "dummy@example.invalid",
+  };
+  const result = await run({ inputClaim: { ...claim, summary } });
+  assert.equal(result.pushes.length, 1);
+  const { to, messages } = result.pushes[0].body;
+  assert.equal(to, claim.group);
+  assert.equal(messages.length, 1);
+  const { text } = messages[0];
+  for (const part of [summary.home, summary.owner, summary.family, summary.goal, ...summary.docs,
+    summary.question, "追記・変更", "実家の売却準備チェック", "新規お問い合わせ｜相続", receipt]) assert.ok(text.includes(part));
+  assert.doesNotMatch(text, /非公開|example\.invalid|unrelated/);
+  assert.equal(result.calls.at(-2)[1].p_result, "accepted");
+});
