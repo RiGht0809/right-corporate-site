@@ -11,6 +11,7 @@ import {
 } from "@/lib/contact-inbox";
 
 import { GroupBindingPanel } from "./GroupBindingPanel";
+import { ReplyReview } from "./ReplyReview";
 
 const button = "inline-flex min-h-11 items-center justify-center rounded-sm border border-[#25242150] bg-white px-4 py-2 text-sm font-medium";
 const dateFormat = new Intl.DateTimeFormat("ja-JP", {
@@ -44,10 +45,6 @@ function Detail({ item }: { item: InquiryDetail }) {
       <Field label="相談希望時間">{item.preferredTime || "指定なし"}</Field>
       <Field label="ご相談内容">{item.message}</Field>
     </dl>
-    {item.method === "line" && <div className="mt-5 rounded-sm bg-[#f4f0e8] p-4 text-sm leading-relaxed">
-      <p>RiGht（@443egfrd）のチャットで、お客様から届いた受付番号と照合して返信します。</p>
-      <a className="mt-2 inline-block underline" href="https://manager.line.biz/" target="_blank" rel="noopener noreferrer">LINE公式アカウント管理画面を開く</a>
-    </div>}
   </>;
 }
 
@@ -112,7 +109,7 @@ export function StaffInbox({ receipt, offset }: { receipt: string | null; offset
 
   if (result.kind === "loading") return <p className="mt-6" role="status">読み込んでいます。</p>;
   if (result.kind === "login") return <section className="mt-6">
-    <p>登録済みの担当者アカウントでログインしてください。</p>
+    <p>登録済みの担当者アカウントでログインしてください。LINE内でログインできない場合は、このページをSafariまたはChromeで開いてください。</p>
     <button type="button" className={`mt-4 ${button}`} onClick={login} disabled={busy}>Googleでログイン</button>
     {loginError && <p role="alert" className="mt-4">{loginError}</p>}
   </section>;
@@ -125,7 +122,11 @@ export function StaffInbox({ receipt, offset }: { receipt: string | null; offset
     </nav>
     {result.kind === "error" && <p role="alert">{result.text}</p>}
     {result.kind === "detail" && (result.item
-      ? <Detail item={result.item} />
+      ? <>
+        <Detail item={result.item} />
+        {result.item.method === "line" &&
+          <ReplyReview key={result.item.receipt} item={result.item} accessToken={result.accessToken} />}
+      </>
       : <p>該当する受付はありません。受付番号を確認してください。</p>)}
     {result.kind === "list" && <>
       <form action="/admin/inquiries" method="get" className="my-6">

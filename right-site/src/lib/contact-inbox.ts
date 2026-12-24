@@ -19,7 +19,11 @@ export type InquiryDetail = InquirySummary & {
   message: string;
 };
 
-export async function staffRpc(name: "list_contact_inquiries" | "get_contact_inquiry" | "contact_line_group_status" | "issue_contact_line_group_code", args: object, token: string) {
+type StaffOperation =
+  | "list_contact_inquiries" | "get_contact_inquiry" | "contact_line_group_status" | "issue_contact_line_group_code"
+  | "get_contact_reply" | "decide_contact_reply";
+
+export async function staffRpc(name: StaffOperation, args: object, token: string) {
   const config = getBlogPublicConfig();
   if (!config || !token) throw new BlogStorageError("管理画面に接続できません。", 401);
   const response = await fetch(`${config.url}/rest/v1/rpc/${name}`, {
@@ -30,6 +34,55 @@ export async function staffRpc(name: "list_contact_inquiries" | "get_contact_inq
   });
   if (!response.ok) throw new BlogStorageError("問い合わせを取得できませんでした。", response.status);
   return response.json() as Promise<unknown>;
+}
+
+const replyStates = [
+  "waiting", "review", "queued", "sending", "accepted", "failed", "dismissed", "expired", "uncertain",
+] as const;
+export type ContactReply = {
+  receipt: string;
+  status: typeof replyStates[number];
+  version: number;
+  body: string;
+  linked: boolean;
+  test: boolean;
+  manual: boolean;
+  expiresAt: string | null;
+  notified: boolean;
+};
+export type ReplyDecision = "approve" | "dismiss" | "save";
+
+function parseReply(value: unknown, receipt: string): ContactReply {
+  const r = value as Partial<ContactReply> | null;
+  if (!r || !receiptPattern.test(receipt) || r.receipt !== receipt || !r.status || !replyStates.includes(r.status)
+      || typeof r.version !== "number" || !Number.isSafeInteger(r.version) || r.version < 1
+      || typeof r.body !== "string" || typeof r.linked !== "boolean" || typeof r.test !== "boolean"
+      || typeof r.manual !== "boolean" || typeof r.notified !== "boolean" || !(r.expiresAt === null ||
+        (typeof r.expiresAt === "string" && Number.isFinite(Date.parse(r.expiresAt))))) {
+    throw new Error("Unexpected reply state");
+  }
+  return r as ContactReply;
+}
+
+export async function getContactReply(receipt: string, token: string) {
+  const data = await staffRpc("get_contact_reply", { p_receipt: receipt }, token);
+  return data === null ? null : parseReply(data, receipt);
+}
+
+export async function decideContactReply(reply: ContactReply, action: ReplyDecision, edit: string, token: string) {
+  // The browser never supplies a destination or an alternative body for approval.
+  const data = await staffRpc("decide_contact_reply", {
+    p_receipt: reply.receipt, p_version: reply.version,
+    p_action: action === "approve" && reply.manual ? "approve_checked" : action,
+    p_body: action === "save" ? edit.trim() : action === "approve" ? reply.body : "",
+  }, token);
+  const next = parseReply(data, reply.receipt);
+  if (action === "save" ? next.version <= reply.version :
+      action === "dismiss" ? next.status !== "dismissed" :
+      next.version !== reply.version || next.body !== reply.body || !["queued", "sending", "accepted", "failed", "uncertain"].includes(next.status)) {
+    throw new Error("Unexpected reply decision");
+  }
+  return next;
 }
 
 function isSummary(row: unknown): row is InquirySummary {

@@ -10,7 +10,7 @@ import { useJikkaReview } from "./JikkaReview";
 
 const replyMethods = { line: "LINE", phone: "電話", email: "メール" } as const;
 type ReplyMethod = keyof typeof replyMethods;
-type Confirmation = { receipt: string; method: ReplyMethod };
+type Confirmation = { receipt: string; method: ReplyMethod; lineCode?: string; lineCodeUntil?: number };
 
 const topics = ["売却", "購入", "相続", "住み替え", "賃貸", "通信", "その他"];
 const officialChat = "https://line.me/R/oaMessage/%40443egfrd";
@@ -39,6 +39,8 @@ type Stage = { phase: "intake" } | { phase: "preference"; intake: Intake } | { p
 const sessionKey = "right-inquiry-progress-v1";
 const receiptFormat = /^RGT-[A-F0-9]{16}$/;
 const tokenFormat = /^[a-f0-9]{64}$/;
+const lineCodeFormat = /^[A-F0-9]{24}$/;
+const day = 24 * 60 * 60 * 1000;
 const week = 7 * 24 * 60 * 60 * 1000;
 
 function restoreStage(): Stage {
@@ -47,8 +49,17 @@ function restoreStage(): Stage {
     if (value?.phase === "preference" && receiptFormat.test(value.intake?.receipt) &&
         tokenFormat.test(value.intake?.contactToken) && Number.isFinite(value.intake?.createdAt) &&
         Date.now() < value.intake.createdAt + week) return value;
-    if (value?.phase === "complete" && receiptFormat.test(value.result?.receipt) &&
-        Object.prototype.hasOwnProperty.call(replyMethods, value.result?.method)) return value;
+    if (value?.phase === "complete" && typeof value.result?.receipt === "string" && receiptFormat.test(value.result.receipt) &&
+        typeof value.result.method === "string" && Object.prototype.hasOwnProperty.call(replyMethods, value.result.method)) {
+      const { receipt, method, lineCode, lineCodeUntil } = value.result;
+      if (method === "line" && typeof lineCode === "string" && lineCodeFormat.test(lineCode) &&
+          Number.isFinite(lineCodeUntil) && lineCodeUntil > Date.now() && lineCodeUntil <= Date.now() + day) {
+        return { phase: "complete", result: { receipt, method, lineCode, lineCodeUntil } };
+      }
+      const completed: Stage = { phase: "complete", result: { receipt, method } };
+      if (lineCode !== undefined) window.sessionStorage.setItem(sessionKey, JSON.stringify(completed));
+      return completed;
+    }
     window.sessionStorage.removeItem(sessionKey);
   } catch { /* Forms still work when the browser blocks storage. */ }
   return { phase: "intake" };
@@ -107,8 +118,23 @@ function ReceiptNumber({ receipt }: { receipt: string }) {
   );
 }
 
-function LineHandoff({ receipt }: { receipt: string }) {
-  const chatUrl = officialChat + "/?" + encodeURIComponent(receipt);
+function LineHandoff({ receipt, lineCode, lineCodeUntil }: Confirmation) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!lineCodeUntil) return;
+    const expire = window.setTimeout(() => setNow(Date.now()), Math.max(0, lineCodeUntil - Date.now()) + 1);
+    const refresh = () => setNow(Date.now());
+    window.addEventListener("pageshow", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearTimeout(expire);
+      window.removeEventListener("pageshow", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [lineCodeUntil]);
+  const linkedText = lineCode && lineCodeFormat.test(lineCode) && lineCodeUntil && lineCodeUntil > now
+    ? `${receipt} ${lineCode}` : null;
+  const chatUrl = officialChat + "/?" + encodeURIComponent(linkedText ?? receipt);
   const qr = useMemo(() => {
     const code = qrcode(0, "M");
     code.addData(chatUrl, "Byte");
@@ -117,14 +143,17 @@ function LineHandoff({ receipt }: { receipt: string }) {
   }, [chatUrl]);
   return (
     <>
-      <h3>LINEで受付番号をお送りください</h3>
-      <p>下のボタンでRiGht公式LINEを開き、入力済みの受付番号をそのまま送信してください。担当者がご相談内容と照合し、そのトークでお返事します。</p>
+      <h3>LINEで返信を受け取るには</h3>
+      {linkedText ? <>
+        <p>ご本人のLINEで下のボタンを開き、受付番号と確認コードをそのまま送信してください。このトークがご相談への返信先になります。</p>
+        <p className={styles.hint}>確認コードは発行から24時間、1回限り有効です。リンクやQRコードを他の方に共有しないでください。期限が切れた場合は受付番号を添えてご連絡ください。</p>
+      </> : <p>下のボタンからRiGht公式LINEを開き、受付番号をそのまま送信してください。担当者が受付内容と返信先を確認します。</p>}
       <a className={styles.action} href={chatUrl} target="_blank" rel="noopener noreferrer">RiGht公式LINEを開く</a>
       <details className={styles.qr}>
         <summary>パソコンで入力した方はこちら</summary>
         <div>
-          <Image src={qr.src} alt="受付番号を入力したRiGht公式LINEのトークを開くQRコード" width={qr.size} height={qr.size} unoptimized />
-          <p>スマートフォンでQRコードを読み取り、トークに表示される受付番号を送信してください。公式LINEのIDは <strong>@443egfrd</strong> です。</p>
+          <Image src={qr.src} alt="RiGht公式LINEのトークを開くQRコード" width={qr.size} height={qr.size} unoptimized />
+          <p>ご本人のスマートフォンでQRコードを読み取り、トークに表示される内容をそのまま送信してください。公式LINEのIDは <strong>@443egfrd</strong> です。</p>
         </div>
       </details>
     </>
@@ -138,7 +167,7 @@ function Finished({ result, restart }: { result: Confirmation; restart: () => vo
     <section className={styles.confirmation} aria-labelledby="contact-finished">
       <h2 id="contact-finished" ref={title} tabIndex={-1}>連絡方法を登録しました。</h2>
       <ReceiptNumber receipt={result.receipt} />
-      {result.method === "line" ? <LineHandoff receipt={result.receipt} /> : (
+      {result.method === "line" ? <LineHandoff {...result} /> : (
         <p>{result.method === "email" ? "担当者がご相談内容を確認し、ご登録のメールアドレスにお返事します。" : "担当者がご相談内容を確認し、ご登録の番号に電話でご連絡します。"}</p>
       )}
       <button type="button" onClick={restart} className={styles.restart}>別の相談をする</button>
@@ -175,7 +204,9 @@ function PreferenceForm({ intake, finish }: { intake: Intake; finish: (result: C
         receipt: intake.receipt, contactToken: intake.contactToken, method, phone, email,
       });
       if (result.receipt !== intake.receipt || result.method !== method) throw new Error("Invalid confirmation");
-      finish({ receipt: intake.receipt, method });
+      const lineCode = method === "line" && typeof result.lineCode === "string" && lineCodeFormat.test(result.lineCode)
+        ? result.lineCode : undefined;
+      finish({ receipt: intake.receipt, method, lineCode, lineCodeUntil: lineCode ? Date.now() + day : undefined });
     } catch (caught) {
       if (caught instanceof ResponseError && [403, 404, 409, 410].includes(caught.status)) {
         setUnavailable(true);
@@ -203,7 +234,7 @@ function PreferenceForm({ intake, finish }: { intake: Intake; finish: (result: C
               </label>
             ))}
           </div>
-          {method === "line" && <p className={styles.hint}>登録後、RiGht公式LINEで受付番号をお送りください。</p>}
+          {method === "line" && <p className={styles.hint}>登録後、次の画面からRiGht公式LINEを開き、入力済みの内容をそのまま送信してください。</p>}
           <ContactDetails />
         </fieldset>
         {error && <p role="alert" className={styles.error}>{error}</p>}

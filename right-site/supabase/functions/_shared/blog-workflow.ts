@@ -19,6 +19,9 @@ export interface BlogWorkflowStore {
   getOwner(): Promise<string | null>;
   pairOwner(code: string, userId: string, eventId: string): Promise<unknown>;
   bindContactGroup(code: string, groupId: string, userId: string, eventId: string): Promise<"paired" | "duplicate" | "ignored">;
+  bindContactReply?(receipt: string, code: string, userId: string, eventId: string): Promise<"linked" | "ignored">;
+  decideContactReply?(receipt: string, version: number, nonce: string, action: "approve" | "dismiss",
+    userId: string, eventId: string): Promise<"queued" | "dismissed" | "ignored">;
   review(input: ReviewRequest): Promise<WorkflowReviewResult>;
   singleNotifiedDraft(): Promise<WorkflowDraft | null>;
 }
@@ -54,6 +57,14 @@ export function createBlogStore(url: string, serviceKey: string, fetcher: typeof
     bindContactGroup: (code, groupId, userId, eventId) =>
       rpc<"paired" | "duplicate" | "ignored">("bind_contact_line_group", {
         p_code: code, p_group_id: groupId, p_user_id: userId, p_event_id: eventId,
+      }),
+    bindContactReply: (receipt, code, userId, eventId) =>
+      rpc<"linked" | "ignored">("bind_contact_reply", {
+        p_receipt: receipt, p_code: code, p_user_id: userId, p_event_id: eventId,
+      }),
+    decideContactReply: (receipt, version, nonce, action, userId, eventId) =>
+      rpc<"queued" | "dismissed" | "ignored">("decide_contact_reply_line", {
+        p_receipt: receipt, p_version: version, p_nonce: nonce, p_action: action, p_user_id: userId, p_event_id: eventId,
       }),
     singleNotifiedDraft: () => rpc<WorkflowDraft | null>("resolve_single_notified_blog_draft"),
     review: (input) => rpc<WorkflowReviewResult>("review_blog_draft", {
@@ -185,6 +196,16 @@ export function createLineWebhookHandler(
           continue;
         }
         if (event.source?.type !== "user") continue;
+        // Contact codes require a literal match to the signed one-to-one message.
+        // Do not use the normalized article-command text or reply to a binding attempt.
+        const age = Date.now() - event.timestamp;
+        const fresh = age >= -60_000 && age <= 600_000;
+        const binding = event.type === "message" && event.message?.type === "text" && typeof event.message.text === "string"
+          ? event.message.text.match(/^(RGT-[0-9A-F]{16}) ([0-9A-F]{24})$/) : null;
+        if (binding) {
+          if (fresh) await storage().bindContactReply?.(binding[1], binding[2], userId, eventId);
+          continue;
+        }
         const registration = message?.match(/^登録\s+([A-Fa-f0-9]{12})$/);
         if (registration) {
           if (config.adminUserId && userId !== config.adminUserId) continue;
@@ -201,6 +222,19 @@ export function createLineWebhookHandler(
         if (!owner || userId !== owner || (config.adminUserId && userId !== config.adminUserId)) continue;
         let review: (ApprovalTuple & { action: ReviewAction; feedback?: string }) | null = null;
         if (event.type === "postback" && typeof event.postback?.data === "string") {
+          if (event.postback.data.startsWith("reply1|")) {
+            const parts = event.postback.data.match(/^reply1\|(RGT-[0-9A-F]{16})\|([1-9][0-9]{0,9})\|([0-9a-f]{32})\|(approve|dismiss)$/);
+            if (!parts || !fresh || Number(parts[2]) > 2147483647) continue;
+            // The DB rechecks the owner, revision, one-time nonce and event ID atomically.
+            const result = await storage().decideContactReply?.(
+              parts[1], Number(parts[2]), parts[3], parts[4] as "approve" | "dismiss", userId, eventId,
+            );
+            await reply(event, result === "queued"
+              ? "返信の送信を受け付けました。送信結果はお問い合わせの詳細画面でご確認ください。"
+              : result === "dismissed" ? "この返信案を見送りました。お客様には送信していません。"
+              : "このボタンはすでに使用済みか無効です。お問い合わせの詳細画面で最新の状態をご確認ください。");
+            continue;
+          }
           review = await parseApprovalPostback(event.postback.data, config.approvalSecret);
           if (!review) { await reply(event, "この確認ボタンは利用できません。新しい確認依頼をご使用ください。"); continue; }
           if (review.action === "revise") review.feedback = "LINEの修正依頼ボタンから依頼。管理画面で修正内容を確認してください。";
