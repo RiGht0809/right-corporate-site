@@ -17,6 +17,25 @@
 @media(max-width:780px){#wrap{max-width:620px}.stage{grid-template-columns:1fr;gap:21px;padding-top:20px}.intro{position:relative;padding-top:0}.intro h1{font-size:clamp(1.65rem,6.1vw,2.15rem);max-width:70%;line-height:1.35}.intro figure{width:32%;height:auto;position:absolute;right:0;top:4px;margin:0;max-width:145px}.intro p{font-size:.96rem;line-height:1.65;margin-top:14px}.intro p br{display:none}.line{padding-bottom:10px;gap:5px}.label,.place{font-size:.82rem}.sheet{box-shadow:3px 3px var(--ink)}.choices{margin-top:16px}.progress{margin-bottom:18px}.first{padding:20px}.steps{grid-template-columns:1fr;gap:0;padding-left:8px}.steps li{border:none;border-left:2px solid var(--ink);padding:0 0 20px 20px}.steps li:last-child{padding-bottom:0;border-left-color:transparent}.steps li:before{left:-8px;top:6px}.steps p{margin-top:3px}.contact textarea{height:13em}.actions .btn{width:100%}.result{padding-top:22px}.result h3{font-size:1.22rem}.nav{margin-top:17px}.opt{padding:10px 12px;gap:10px}.bottom{margin-top:20px}.result section{margin:26px 0}}
 @media(max-width:420px){.place{font-size:.8rem}.label:before{width:15px;height:15px}.label{gap:5px}.sheet{padding:17px 14px}.opt{min-height:48px}.intro figure{top:10px}.go{padding-inline:14px}.opt{font-size:.98rem}.nav{gap:5px}.btn{padding-inline:12px}#wrap{padding-inline:15px}}
 @media print{@page{size:A4;margin:15mm}body,:root{background:white;color:#151515;font-size:10pt}#wrap{padding:0}.result{padding-top:13px}.result h2{font-size:17pt}.result section{margin:14px 0}.result h3{font-size:13pt}.first{background:white;color:#17162d;border:1px solid;padding:12px;margin:13px 0}.first b{color:#17162d}.task{padding:7px 0;break-inside:avoid}.steps{display:grid;grid-template-columns:repeat(5,1fr)}.steps li,.steps li:last-child{border:0;border-top:1px solid;padding:8px 7px 0 0}.steps li:before{display:none}.contact,details,.no-print,.result nav{display:none}.printonly{display:block}.contact p{margin:5px 0}}
+@media screen {
+  :root.year-start {
+    --ink: #103f30;
+    --paper: #f5f7ef;
+    --white: #fffff9;
+    --lime: #c8e5cd;
+    --sub: #405c50;
+    --edge: #bdcfc2;
+  }
+  .year-start .opt:has(:checked) { background: #e2f1e4; }
+  .year-start .btn:not(.secondary) { background: #165641; color: white; }
+  .year-start .intro [fill="#dfff35"] { fill: var(--lime); }
+  .year-start .intro [fill="#f4f0df"] { fill: var(--paper); }
+  .year-start .intro [fill="#fffef7"] { fill: var(--white); }
+  .year-start .intro [fill="#17162d"] { fill: var(--ink); }
+}
+@media screen and (hover: hover) {
+  .year-start .btn:not(.secondary):hover { background: var(--ink); }
+}
 </style>
 </head>
 <body>
@@ -66,6 +85,10 @@ function stageMemo(storage, text) {
 }
 let page=0,answers=[null,null,null,null,[]],marked=new Set();
 const embedded=(()=>{try{return !!(window.frameElement&&window.frameElement.ownerDocument)}catch{return false}})();
+if (embedded && window.frameElement.id === 'check' &&
+    window.frameElement.ownerDocument.querySelector('dialog#mobile-menu.menu-drawer')) {
+  document.documentElement.classList.add('year-start');
+}
 function resize(){if(embedded){window.frameElement.style.height=Math.ceil(el('wrap').getBoundingClientRect().height+3)+'px'}}
 function focusStep(first){
  resize();if(first)return;
