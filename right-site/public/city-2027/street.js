@@ -2,162 +2,229 @@
   const street = document.querySelector(".street");
   const canvas = street.querySelector("canvas");
   const control = document.querySelector(".motion-control");
-  const context = canvas.getContext("2d");
-  if (!context) return;
+  const pen = canvas.getContext("2d");
+  if (!pen) return;
 
-  const preference = matchMedia("(prefers-reduced-motion: reduce)");
-  const atlas = new Image();
-  const silhouettes = document.createElement("canvas");
-  const cellWidth = 280;
-  const cellHeight = 256;
-  const spriteHeight = 236;
-  const horizon = 350;
-  const originalContactY = 512;
+  // The illustration and the animation share a 3:2 coordinate system.
+  const ink = "#103f30";
+  const paper = "#fffff9";
+  const orange = "#d66124";
+  const sage = "#bcd2b9";
+  const turn = 2 * Math.PI;
+  const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  // Image-space ground contacts. The photograph gives a 93px seated rider at (658, 512).
-  // Standing adults are slightly taller at that same depth. Everyone uses one horizon.
-  const rider = { row: 2, from: [-145, 660.555], to: [959, 456.315], initialX: 658, referenceHeight: 93, duration: 10.0, cycle: .84 };
-  const farWalker = { row: 1, from: [-85, 547], to: [889, 390], initialX: 458, referenceHeight: 108, duration: 33, cycle: 1.08 };
-  const nearWalker = { row: 0, from: [1340, 788], to: [-135, 541], initialX: 353, referenceHeight: 102, duration: 24, cycle: 1.13 };
-
-  // Between the road and the lens are two narrow poles and the corner building.
-  // The near zebra crossing is in front of them.
-  const road = new Path2D();
-  road.rect(-500, -500, 2400, 1800);
-  road.moveTo(786, 185);
-  road.lineTo(802, 185);
-  road.lineTo(797, 549);
-  road.lineTo(777, 565);
-  road.closePath();
-  road.moveTo(813, 290);
-  road.lineTo(819, 290);
-  road.lineTo(814, 527);
-  road.lineTo(808, 532);
-  road.closePath();
-  road.moveTo(875, -50);
-  road.lineTo(1500, -50);
-  road.lineTo(1500, 744);
-  road.lineTo(856, 578);
-  road.lineTo(852, 410);
-  road.closePath();
-
-  function poseAt(route, elapsed) {
-    const [startX, startY] = route.from;
-    const [endX, endY] = route.to;
-    const startDepth = startY - horizon;
-    const endDepth = endY - horizon;
-    const distance = (route.initialX - startX) / (endX - startX);
-    // Equal time in the street corresponds to shorter image distances toward the horizon.
-    const initialTime = distance * endDepth / (startDepth + distance * (endDepth - startDepth));
-    const time = (initialTime + elapsed / route.duration) % 1;
-    const fraction = time * startDepth / (endDepth + time * (startDepth - endDepth));
-    const y = startY + (endY - startY) * fraction;
-    return {
-      x: startX + (endX - startX) * fraction,
-      y,
-      height: route.referenceHeight * (y - horizon) / (originalContactY - horizon),
-      frame: Math.floor(elapsed * 4 / route.cycle) % 4,
-      direction: Math.sign(endX - startX),
-      route,
-    };
+  function line(points, weight = 3, color = ink) {
+    pen.beginPath();
+    pen.moveTo(...points[0]);
+    for (const point of points.slice(1)) pen.lineTo(...point);
+    pen.strokeStyle = color;
+    pen.lineWidth = weight;
+    pen.stroke();
   }
 
-  function drawFrame(sheet, pose) {
-    context.drawImage(sheet, pose.frame * cellWidth, pose.route.row * cellHeight,
-      cellWidth, cellHeight, -140, -246, cellWidth, cellHeight);
+  function shape(path, fill, weight = 2.5) {
+    const outline = new Path2D(path);
+    pen.fillStyle = fill;
+    pen.fill(outline);
+    if (weight) {
+      pen.lineWidth = weight;
+      pen.strokeStyle = ink;
+      pen.stroke(outline);
+    }
   }
 
-  function drawActor(pose) {
-    context.save();
-    if (pose.route !== nearWalker) context.clip(road, "evenodd");
-    context.translate(pose.x, pose.y);
-    const scale = pose.height / spriteHeight;
-    context.scale(scale, scale);
-    context.save();
-    // In the photograph all shadows fall to the left, including when a person faces left.
-    context.transform(pose.direction * .68, .012 * pose.direction, .64, -.075, 0, 0);
-    context.globalAlpha = .44;
-    drawFrame(silhouettes, pose);
-    context.restore();
-    context.scale(pose.direction, 1);
-    drawFrame(atlas, pose);
-    context.restore();
+  function oval(x, y, rx, ry, fill, weight = 0) {
+    pen.beginPath();
+    pen.ellipse(x, y, rx, ry, 0, 0, turn);
+    pen.fillStyle = fill;
+    pen.fill();
+    if (weight) {
+      pen.lineWidth = weight;
+      pen.strokeStyle = ink;
+      pen.stroke();
+    }
   }
 
-  let width = 0;
-  let height = 0;
-  let pixelRatio = 1;
-  let seconds = 0;
-  let previous = null;
-  let frameRequest = 0;
+  function wheel(x, distance) {
+    const radius = 28;
+    pen.save();
+    pen.translate(x, -radius);
+    pen.rotate(distance / radius);
+    oval(0, 0, radius, radius, paper, 4);
+    for (let spoke = 0; spoke < 6; spoke++) {
+      pen.rotate(turn / 12);
+      line([[-26, 0], [26, 0]], 1.2, "#7a9c89");
+    }
+    oval(0, 0, 3.5, 3.5, ink);
+    oval(0, -23, 1.6, 4, orange);
+    pen.restore();
+  }
+
+  // Bend the knee between the hip and the pedal while keeping both leg lengths fixed.
+  function leg(phase, bob, fabric) {
+    const hip = [-17, -81 + bob];
+    const foot = [3 + 12 * Math.cos(phase), -36 + 12 * Math.sin(phase)];
+    const dx = foot[0] - hip[0];
+    const dy = foot[1] - hip[1];
+    const length = Math.hypot(dx, dy);
+    const offset = Math.sqrt(33 ** 2 - (length / 2) ** 2) / length;
+    const knee = [hip[0] + dx * .5 + dy * offset, hip[1] + dy * .5 - dx * offset];
+    line([hip, knee, foot], 13);
+    line([hip, knee, foot], 8, fabric);
+    line([[foot[0]-3, foot[1]], [foot[0]+7, foot[1]+2]], 6);
+    line([[3, -32], [foot[0], foot[1]+4]], 2.5);
+    line([[foot[0]-5, foot[1]+4], [foot[0]+6, foot[1]+4]], 3);
+  }
+
+  function bicycle(time) {
+    const distance = (time * 120 + 610) % 1440;
+    const phase = distance / 180 * turn;
+    const bob = Math.sin(phase * 2) * 1.25;
+    pen.save();
+    pen.translate(distance - 120, 771);
+    oval(0, 1, 85, 4.6, "rgba(16,63,48,.18)");
+    wheel(-47, distance);
+    wheel(47, distance);
+    leg(phase + Math.PI, bob, "#456e58");
+    line([[-47,-28], [-14,-71], [3,-32], [-47,-28]], 4);
+    line([[-14,-71], [32,-68], [3,-32]], 4);
+    line([[47,-28], [27,-85], [41,-85]], 4);
+    line([[-20,-80], [-13,-68]], 4);
+    line([[-29,-78], [-8,-78]], 6);
+    oval(3, -32, 8, 8, paper, 3);
+    shape("M39 -79 L70 -79 L66 -62 L44 -62 Z", sage);
+    line([[43,-73], [68,-73]], 1.5);
+    leg(phase, bob, ink);
+    pen.save();
+    pen.translate(0, bob);
+    shape("M-14 -119 Q-24 -116 -26 -99 L-28 -83 Q-18 -77 -5 -81 L9 -111 L2 -121 Z", paper, 3);
+    shape("M-19 -116 Q-36 -119 -38 -95 Q-37 -90 -25 -91 L-14 -113 Z", orange);
+    line([[-17,-115], [-8,-112], [-18,-93]], 3);
+    shape("M-3 -119 L-2 -128 Q-10 -145 7 -146 Q18 -145 17 -135 L20 -130 L16 -129 Q17 -120 8 -122 L5 -115 Z", paper);
+    shape("M-4 -126 Q-13 -131 -8 -142 Q-4 -154 9 -150 Q17 -149 20 -140 L7 -139 L3 -132 L0 -134 L0 -127 Z", ink);
+    line([[9,-141], [23,-141]], 3.5);
+    oval(13,-133,1.25,1.25,ink);
+    line([[1,-110], [12,-91], [38,-85-bob]], 10);
+    line([[1,-110], [12,-91], [34,-86-bob]], 5.3, paper);
+    pen.restore();
+    pen.restore();
+  }
+
+  function walker(time) {
+    const distance = (time * 34 + 342) % 1360;
+    const phase = distance / 36 * turn;
+    const stride = Math.sin(phase);
+    const bob = -Math.abs(Math.cos(phase)) * 1.6;
+    pen.save();
+    pen.translate(1280 - distance, 732);
+    oval(0,1,23,2.7,"rgba(16,63,48,.15)");
+    for (const side of [-1, 1]) {
+      const heel = [side * stride * 12, -3 - 6 * Math.max(0, side * Math.cos(phase))];
+      line([[0,-39 + bob], [heel[0]*.4-2,-23+bob], heel], 6);
+      line([heel,[heel[0]-5,heel[1]]], 4);
+    }
+    pen.translate(0,bob);
+    shape("M-8 -65 Q-2 -71 6 -65 L12 -34 Q0 -31 -12 -34 Z", sage, 2.2);
+    oval(-1,-75,8.5,10,paper,2.3);
+    shape("M-11 -78 Q-10 -89 0 -86 Q10 -87 10 -68 L-1 -67 L-3 -79 Z", ink, 1.8);
+    line([[0,-61], [stride*5,-50], [stride*10-3,-40]], 5);
+    oval(7,-42,6,7,orange,2);
+    line([[-2,-64],[8,-46]],2);
+    pen.restore();
+  }
+
+  function bird(x, y, size, phase) {
+    pen.save();
+    pen.translate(x,y);
+    pen.scale(size,size);
+    const lift = 8 * Math.sin(phase) - 3;
+    const tip = 13 * Math.sin(phase - .48) - 5;
+    pen.beginPath();
+    pen.moveTo(-18,tip);
+    pen.quadraticCurveTo(-7,lift,0,1);
+    pen.quadraticCurveTo(7,lift,17,tip);
+    pen.quadraticCurveTo(5,lift+4,1,4);
+    pen.lineTo(-3,4);
+    pen.quadraticCurveTo(-7,lift+2,-18,tip);
+    pen.fillStyle = ink;
+    pen.fill();
+    oval(2,1,4,2.5,ink);
+    pen.restore();
+  }
+
+  function sky(time) {
+    // Climb above the roofline and exit through the open sky before the tree.
+    const lead = (time * 80 + 467) % 960 - 55;
+    for (const [gap, vertical, scale] of [[0,0,1], [75,32,.81], [148,-7,.64]]) {
+      const x = lead - gap;
+      const y = 98 + vertical + 11 * Math.sin(x / 90) - .00115 * Math.max(0, x - 425) ** 2;
+      const glide = Math.max(0, Math.cos(time * 1.6 + gap*.01));
+      bird(x, y, scale, 9 * time + gap * .032 + glide * 2.8);
+    }
+  }
+
+  let time = 0;
+  let lastTick = null;
+  let request = null;
   let paused = preference.matches;
   let visible = true;
 
   function paint() {
-    if (!width || !height) return;
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    const fit = Math.max(width / 1200, height / 800);
-    context.scale(pixelRatio, pixelRatio);
-    context.translate((width - 1200 * fit) * .58, (height - 800 * fit) * .5);
-    context.scale(fit, fit);
-    const actors = [farWalker, rider, nearWalker].map((route) => poseAt(route, seconds));
-    actors.sort((first, second) => first.y - second.y).forEach(drawActor);
+    pen.setTransform(canvas.width / 1200, 0, 0, canvas.height / 800, 0, 0);
+    pen.clearRect(0, 0, 1200, 800);
+    pen.lineCap = pen.lineJoin = "round";
+    sky(time);
+    walker(time);
+    bicycle(time);
   }
 
   function resize() {
-    width = street.clientWidth;
-    height = street.clientHeight;
-    pixelRatio = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * pixelRatio);
-    canvas.height = Math.round(height * pixelRatio);
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(street.clientWidth * ratio);
+    canvas.height = Math.round(street.clientHeight * ratio);
     paint();
   }
 
-  function tick(time) {
-    frameRequest = 0;
-    if (previous !== null) seconds += Math.min((time - previous) / 1000, .1);
-    previous = time;
-    paint();
-    syncPlayback();
+  function tick(now) {
+    if (lastTick === null) lastTick = now;
+    const delta = now - lastTick;
+    if (delta >= 1000 / 30 - 1) {
+      time += Math.min(delta / 1000, .1);
+      lastTick = now;
+      paint();
+    }
+    request = requestAnimationFrame(tick);
   }
 
   function syncPlayback() {
     if (!paused && visible && !document.hidden) {
-      if (!frameRequest) frameRequest = requestAnimationFrame(tick);
+      if (request === null) request = requestAnimationFrame(tick);
     } else {
-      cancelAnimationFrame(frameRequest);
-      frameRequest = 0;
-      previous = null;
+      if (request !== null) cancelAnimationFrame(request);
+      request = null;
+      lastTick = null;
     }
   }
 
   function setPaused(value) {
     paused = value;
+    document.documentElement.toggleAttribute("data-paused", paused);
     control.textContent = paused ? "動きを再生" : "動きを止める";
     syncPlayback();
   }
 
-  atlas.onload = () => {
-    silhouettes.width = atlas.width;
-    silhouettes.height = atlas.height;
-    const ink = silhouettes.getContext("2d");
-    ink.drawImage(atlas, 0, 0);
-    ink.globalCompositeOperation = "source-in";
-    ink.fillStyle = "#17162d";
-    ink.fillRect(0, 0, atlas.width, atlas.height);
-
-    resize();
-    new ResizeObserver(resize).observe(street);
+  resize();
+  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(street);
+  else window.addEventListener("resize", resize);
+  if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       syncPlayback();
     }).observe(street);
-    preference.addEventListener("change", (event) => setPaused(event.matches));
-    control.addEventListener("click", () => setPaused(!paused));
-    document.addEventListener("visibilitychange", syncPlayback);
-    control.hidden = false;
-    setPaused(paused);
-  };
-  atlas.src = "/city-2027/media/street-cast.webp";
+  }
+  preference.addEventListener?.("change", (event) => setPaused(event.matches));
+  control.addEventListener("click", () => setPaused(!paused));
+  document.addEventListener("visibilitychange", syncPlayback);
+  control.hidden = false;
+  setPaused(paused);
 })();

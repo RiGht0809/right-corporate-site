@@ -19,7 +19,64 @@ const topicTitle = document.querySelector("#topic-title");
 const description = document.querySelector("#topic-description");
 const digit = document.querySelector("#digit");
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const drawer = document.querySelector("#mobile-menu");
 let hoveredOption = null;
+
+function animateIn(element, start, duration) {
+  if (motion.matches || document.documentElement.hasAttribute("data-paused") || !element.animate) return;
+  element.getAnimations?.().forEach((animation) => animation.cancel());
+  element.animate(
+    [start, { opacity: 1, transform: "none" }],
+    { duration, easing: "cubic-bezier(.19,1,.22,1)" },
+  );
+}
+
+function stopTransitions() {
+  if (!motion.matches && !document.documentElement.hasAttribute("data-paused")) return;
+  for (const element of [digit, topic, drawer]) {
+    element.getAnimations?.().forEach((animation) => animation.cancel());
+  }
+}
+
+motion.addEventListener?.("change", stopTransitions);
+new MutationObserver(stopTransitions).observe(document.documentElement, { attributeFilter: ["data-paused"] });
+
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting || entry.intersectionRatio < .2) return;
+    animateIn(topic, { opacity: .25, transform: "translateY(14px)" }, 420);
+    observer.disconnect();
+  }, { threshold: .2 });
+  observer.observe(topic);
+}
+
+// Leave the header navigation available if modal dialogs are unsupported.
+if (typeof drawer.showModal === "function") {
+  const toggle = document.querySelector(".menu-toggle");
+  const desktopNav = document.querySelector(".mast nav");
+  const links = desktopNav.cloneNode(true);
+  const contact = document.querySelector(".mast-contact").cloneNode(true);
+  contact.removeAttribute("class");
+  links.append(contact);
+  drawer.querySelector(".menu-panel").append(links);
+  toggle.hidden = false;
+
+  toggle.addEventListener("click", () => {
+    drawer.showModal();
+    toggle.setAttribute("aria-expanded", "true");
+    animateIn(drawer, { transform: "translateX(100%)" }, 350);
+  });
+  drawer.addEventListener("close", () => toggle.setAttribute("aria-expanded", String(drawer.open)));
+  drawer.addEventListener("click", (event) => {
+    if (event.target === drawer || event.target.closest(".menu-close, a")) drawer.close();
+  });
+  window.matchMedia("(max-width: 800px)").addEventListener("change", (event) => {
+    if (!event.matches && drawer.open) {
+      drawer.close();
+      desktopNav.querySelector("a").focus({ preventScroll: true });
+    }
+  });
+}
 
 function highlightParcel(option) {
   topic.dataset.parcel = option?.dataset.index ?? topic.dataset.active;
@@ -36,13 +93,7 @@ function selectTopic(button) {
   description.textContent = topics[index].description;
   digit.textContent = String(Number(index) + 1);
 
-  if (!motion.matches && typeof digit.animate === "function") {
-    digit.getAnimations().forEach((animation) => animation.cancel());
-    digit.animate(
-      [{ opacity: 0, transform: "translateY(.32em)" }, { opacity: 1, transform: "translateY(0)" }],
-      { duration: 245, easing: "cubic-bezier(.19,1,.22,1)" },
-    );
-  }
+  animateIn(digit, { opacity: 0, transform: "translateY(.45em)" }, 320);
 }
 
 buttons.forEach((button) => {
