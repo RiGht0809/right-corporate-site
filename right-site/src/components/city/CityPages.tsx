@@ -4,6 +4,7 @@ import {
   PHONE_NUMBER_DISPLAY, PHONE_NUMBER_TEL, REAL_ESTATE_LICENSE,
 } from "@/lib/constants";
 import { homeLaunchTime } from "@/lib/home-launch";
+import { CityMenu } from "./CityMenu";
 import "./city-pages.css";
 
 export function cityPagesLaunched() {
@@ -27,18 +28,25 @@ function Brand() {
 }
 
 export function CityShell({ page, children }: { page: CityPage; children: ReactNode }) {
+  const navigation = (
+    <>
+      <a href="/#guide">相談テーマ</a>
+      <a href="/about" aria-current={page === "company" ? "location" : page === "about" ? "page" : undefined}>会社紹介</a>
+      <a href="/blog" aria-current={page === "blog" ? "location" : undefined}>コラム</a>
+    </>
+  );
+  const contact = <a className="city-contact-link" href="/contact" aria-current={page === "contact" ? "page" : undefined}>お問い合わせ <span aria-hidden="true">↗</span></a>;
   return (
     <div id="top" className="city-page" data-page={page}>
       <a className="city-skip" href="#main-content">本文へ</a>
       <header className="city-mast">
         <Brand />
         <span className="city-location">不動産仲介 ／ あま市・名古屋市</span>
-        <nav aria-label="メインナビゲーション">
-          <a href="/#guide">相談テーマ</a>
-          <a href="/about" aria-current={page === "company" ? "location" : page === "about" ? "page" : undefined}>会社紹介</a>
-          <a href="/blog" aria-current={page === "blog" ? "location" : undefined}>コラム</a>
-          <a className="city-contact-link" href="/contact" aria-current={page === "contact" ? "page" : undefined}>お問い合わせ <span aria-hidden="true">↗</span></a>
-        </nav>
+        <nav aria-label="メインナビゲーション" className="city-desktop-nav">{navigation}</nav>
+        {contact}
+        <CityMenu>
+          <nav aria-label="メインナビゲーション">{navigation}{contact}</nav>
+        </CityMenu>
       </header>
       <main id="main-content" tabIndex={-1}>{children}</main>
       <footer className="city-footer">
@@ -60,17 +68,22 @@ export function CityShell({ page, children }: { page: CityPage; children: ReactN
   );
 }
 
-export function CityHero({ label, title, lead, compact = false }: {
+export function CityHero({ label, title, lead, art, compact = false }: {
   label: string;
   title: ReactNode;
   lead?: ReactNode;
   compact?: boolean;
+  art?: "journal" | "postbox";
 }) {
   return (
-    <header className={`city-hero city-hero-text${compact ? " city-hero-compact" : ""}`}>
+    <header className={`city-hero city-hero-text${art ? " city-with-art" : ""}${compact ? " city-hero-compact" : ""}`}>
       <div className="city-hero-inner">
         <p className="city-section-label">{label}</p>
         <h1>{title}</h1>
+        {art && (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img alt="" className="city-hero-art" src={`/city-2027/media/${art}.svg`} width={300} height={190} />
+        )}
         {lead && <div className="city-hero-lead">{lead}</div>}
       </div>
     </header>

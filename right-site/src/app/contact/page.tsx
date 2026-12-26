@@ -27,6 +27,7 @@ export default function ContactPage() {
     return (
       <CityShell page="contact">
         <CityHero
+          art="postbox"
           label="お問い合わせ・無料査定"
           title={<>まずは、<br />聞かせてください。</>}
           lead="まだ売るか決めていない。買いたい地域が決まっていない。そんな段階からご相談いただけます。こちらから状況をお聞かせください。お返事はLINE・電話・メールからお選びいただけます。"

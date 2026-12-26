@@ -153,7 +153,7 @@ function CategoryDrawing({ category }: { category: string }) {
 export function ArticleHeadpiece({ post, showLegacy = true }: { post: BlogPost; showLegacy?: boolean }) {
   const figure = firstEditorialFigure(post.content);
   if (figure) {
-    return <div className="city-article-headpiece"><EditorialFigure figure={figure} thumbnail /></div>;
+    return <div className="city-article-headpiece"><EditorialFigure figure={figure} thumbnail thumbnailLabels={showLegacy} /></div>;
   }
   if (!showLegacy) return null;
 
