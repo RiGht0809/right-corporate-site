@@ -43,6 +43,13 @@ export default function AboutPage() {
             <p className="city-about-introduction">RiGht（ライト）は、あま市・名古屋市で家や土地の売買をお手伝いする不動産仲介会社です。社名には「右」「権利」「正しい」という三つの意味を重ねました。</p>
           </div>
           <figure className="city-boundary-visit">
+            <svg width="0" height="0" aria-hidden="true" focusable="false" style={{position:"absolute"}}>
+              <defs>
+                <filter id="city-boundary-ink" colorInterpolationFilters="sRGB" x="0%" y="0%" width="100%" height="100%">
+                  <feColorMatrix type="matrix" values=".441 .474 .168 0 -.055  .167 -.022 .863 0 .077  .104 -.176 1.170 0 -.016  0 0 0 1 0" />
+                </filter>
+              </defs>
+            </svg>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/city-2027/media/illustrations/boundary-visit.webp"

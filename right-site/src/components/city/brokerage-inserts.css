@@ -1,5 +1,5 @@
 .city-about-opening-copy {
-  width: min(calc(100% - 2 * var(--city-gutter)), 1280px);
+  width: min(calc(100% - 2 * var(--city-gutter)), 1480px);
   margin-inline: auto;
   padding-block: clamp(38px, 5vw, 78px) clamp(28px, 4vw, 62px);
   display: grid;
@@ -11,7 +11,7 @@
   font-size: clamp(2.1rem, 4.55vw, 4.75rem);
   font-weight: 900;
   line-height: 1.25;
-  letter-spacing: -.07em;
+  letter-spacing: -.045em;
 }
 .city-about-introduction {
   max-width: 36em;
@@ -19,7 +19,7 @@
   line-height: 1.95;
 }
 .city-boundary-visit {
-  max-width: 1600px;
+  width: min(calc(100% - 2 * var(--city-gutter)), 1480px);
   margin: 0 auto;
   overflow: hidden;
 }
@@ -27,6 +27,7 @@
   display: block;
   width: 100%;
   height: auto;
+  filter: url(#city-boundary-ink);
 }
 .city-page[data-page="contact"] .city-contact-details {
   margin-bottom: 0;
@@ -56,4 +57,6 @@
   .city-about-opening-copy { grid-template-columns: 1fr; gap: 16px; }
   .city-about-opening h1 { font-size: clamp(1.65rem, 7.9vw, 3.1rem); }
   .city-door-divider { --door-width: 60px; }
+  .city-boundary-visit { width: 100%; }
+  .city-boundary-visit img { width: 131%; max-width: none; }
 }

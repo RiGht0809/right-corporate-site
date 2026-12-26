@@ -186,3 +186,102 @@
 .reviewActions button { margin-top: 0; }
 
 .fields .memoNotice { display: block; font-size: .92rem; margin-bottom: .6rem; }
+
+/* The same form also runs on the earlier site and as a standalone embed. */
+:global(.city-page[data-page="contact"]) .panel {
+  --tone: #103f30;
+  --surface: #f5f7ef;
+  --field: #fffff9;
+  --border: #b8cbbb;
+  --choice: #dfeee4;
+  --action: #165641;
+  --accent: #22634d;
+  overflow-wrap: anywhere;
+}
+:global(.city-page[data-page="contact"]) .flowNote {
+  padding: .85rem 1rem;
+  border-left: 3px solid #d66124;
+  background: var(--field);
+}
+:global(.city-page[data-page="contact"]) .heading {
+  border-top: 0;
+  border-bottom-color: var(--border);
+  padding-top: 0;
+}
+:global(.city-page[data-page="contact"]) .label small {
+  background: var(--choice);
+  color: var(--accent);
+  padding: .08rem .45rem;
+  border-radius: 4px;
+  font-weight: 650;
+}
+:global(.city-page[data-page="contact"]) label:has(> :required) .label small {
+  color: white;
+  background: var(--action);
+}
+:global(.city-page[data-page="contact"]) .fields input:not([type="radio"]),
+:global(.city-page[data-page="contact"]) .fields select,
+:global(.city-page[data-page="contact"]) .fields textarea,
+:global(.city-page[data-page="contact"]) .choices label {
+  border-radius: 6px;
+  font-size: max(1rem, 16px);
+}
+:global(.city-page[data-page="contact"]) .panel :is(input, select, textarea, button, a, summary, h2) {
+  scroll-margin-top: calc(var(--city-header, 78px) + 1rem);
+}
+:global(.city-page[data-page="contact"]) .panel :focus-visible {
+  outline-color: var(--accent);
+  outline-offset: 3px;
+}
+:global(.city-page[data-page="contact"]) .choices .selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+:global(.city-page[data-page="contact"]) .memoNotice {
+  padding: .65rem .85rem;
+  border-radius: 5px;
+  background: var(--choice);
+}
+:global(.city-page[data-page="contact"]) .panel .action {
+  background: var(--action);
+  border-color: var(--action);
+  color: white;
+  border-radius: 5px;
+  min-height: 52px;
+}
+:global(.city-page[data-page="contact"]) .review {
+  border-color: var(--border);
+  border-radius: 9px;
+  background: var(--field);
+}
+:global(.city-page[data-page="contact"]) .review::backdrop { background: rgb(7 36 24 / .44); }
+:global(.city-page[data-page="contact"]) .reviewActions button { margin-top: 0; }
+:global(.city-page[data-page="contact"]) .panel .restart { min-height: 44px; }
+:global(.city-page[data-page="contact"]) .ticket {
+  background: var(--choice);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  :global(.city-page[data-page="contact"]) .panel .action:not(:disabled):hover { background: var(--tone); }
+  :global(.city-page[data-page="contact"]) .choices label:hover { border-color: var(--accent); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :global(.city-page[data-page="contact"]) .panel .action {
+    transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
+  }
+  :global(.city-page[data-page="contact"]) .panel .action:not(:disabled):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgb(16 63 48 / .15);
+  }
+}
+@media (max-width: 460px) {
+  :global(.city-page[data-page="contact"]) .panel .action { padding-inline: .8rem; }
+  :global(.city-page[data-page="contact"]) .reviewActions { flex-direction: column; align-items: stretch; }
+  :global(.city-page[data-page="contact"]) .choices label { gap: .3rem; }
+}
+@media (max-width: 360px) {
+  :global(.city-page[data-page="contact"]) .choices { grid-template-columns: 1fr; }
+  :global(.city-page[data-page="contact"]) .choices label { justify-content: start; gap: .65rem; padding-inline: 1rem; }
+}

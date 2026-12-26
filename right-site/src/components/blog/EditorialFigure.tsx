@@ -11,9 +11,10 @@ const colors = {
 type EditorialFigureProps = {
   figure: EditorialFigureSpec;
   thumbnail?: boolean;
+  thumbnailLabels?: boolean;
 };
 
-export function EditorialFigure({ figure, thumbnail = false }: EditorialFigureProps) {
+export function EditorialFigure({ figure, thumbnail = false, thumbnailLabels = false }: EditorialFigureProps) {
   return (
     <figure
       className={thumbnail ? styles.thumbnail : styles.figure}
@@ -40,7 +41,7 @@ export function EditorialFigure({ figure, thumbnail = false }: EditorialFigurePr
             />
           ))}
         </g>
-        {!thumbnail && (
+        {(!thumbnail || thumbnailLabels) && (
           <g
             fill={colors.ink}
             stroke={colors.paper}

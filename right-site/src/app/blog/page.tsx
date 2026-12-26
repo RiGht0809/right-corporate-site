@@ -96,7 +96,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
   if (city) {
     return (
       <CityShell page="blog">
-        <CityHero label="不動産コラム" title={<>家のこと、<br />街のこと。</>} lead={lead} />
+        <CityHero art="journal" label="不動産コラム" title={<>家のこと、<br />街のこと。</>} lead={lead} />
         {listing}
         <CityCta text={cta} />
       </CityShell>
