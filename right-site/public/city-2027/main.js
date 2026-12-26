@@ -60,6 +60,7 @@ if (typeof drawer.showModal === "function") {
   links.append(contact);
   drawer.querySelector(".menu-panel").append(links);
   toggle.hidden = false;
+  desktopNav.parentElement.classList.add("drawer-ready");
 
   toggle.addEventListener("click", () => {
     drawer.showModal();
